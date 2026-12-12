@@ -281,44 +281,6 @@
         white-space: nowrap;
         border: 0;
       }
-      .ms-wrap {
-        position: relative;
-        display: block;
-      }
-      .ms-btn {
-        width: 100%;
-        text-align: left;
-        border: 1px solid var(--ln);
-        background: var(--sf);
-        border-radius: 6px;
-        padding: 7px 10px;
-        font: inherit;
-        color: var(--tx);
-        cursor: pointer;
-      }
-      .ms-btn i {
-        float: right;
-        font-size: 12px;
-      }
-      .ms-menu {
-        display: none;
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: calc(100% + 4px);
-        max-height: 260px;
-        overflow: auto;
-        border: 1px solid var(--ln);
-        background: var(--sf);
-        border-radius: 6px;
-        z-index: 1060;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      }
-      .ms-menu.open { display: block; }
-      .ms-item { padding: 5px 10px; cursor: pointer; }
-      .ms-item:hover { background: var(--soft); }
-      .ms-item label { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 400; font-size: 13px; }
-      .ms-item input { margin: 0; width: auto; flex-shrink: 0; }
       .kpis {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -383,12 +345,6 @@
         e.append(...k.filter((x) => x != null));
         return e;
       };
-      // Fecha menus de multi-select ao clicar fora
-      document.addEventListener("click", () => {
-        document.querySelectorAll(".ms-menu.open").forEach((m) =>
-          m.classList.remove("open")
-        );
-      });
       let db,
         room,
         dl,
@@ -1135,62 +1091,8 @@
       const passa = (r, menos) =>
         noPeriodo(r) &&
         Object.entries(flt).every(
-          ([k, v]) =>
-            k === menos ||
-            !v ||
-            !v.length ||
-            !nomeF(k) ||
-            v.includes(valF(r, k)),
+          ([k, v]) => k === menos || !v || !nomeF(k) || valF(r, k) === v,
         );
-      function multiSelect(k, label, options, selected) {
-        const wrap = h("div", { className: "ms-wrap" });
-        const btn = h("button", { className: "ms-btn", type: "button" });
-        const menu = h("div", { className: "ms-menu" });
-        const selSet = new Set(selected || []);
-
-        function renderBtn() {
-          const n = selSet.size;
-          btn.innerHTML =
-            label +
-            (n ? `: <b>${n}</b>` : "") +
-            ' <i class="bi bi-chevron-down"></i>';
-          btn.title = n ? [...selSet].join(", ") : "Todos";
-        }
-
-        menu.innerHTML = "";
-        options.forEach((x) => {
-          const item = h("div", { className: "ms-item" });
-          const input = h("input", {
-            type: "checkbox",
-            className: "form-check-input",
-            value: x,
-            checked: selSet.has(x),
-          });
-          const lab = h("label", {}, x);
-          input.onchange = () => {
-            if (input.checked) selSet.add(x);
-            else selSet.delete(x);
-            flt[k] = [...selSet];
-            renderBtn();
-            page = 0;
-            render();
-          };
-          item.append(input, lab);
-          menu.append(item);
-        });
-
-        let open = false;
-        btn.onclick = (ev) => {
-          ev.stopPropagation();
-          open = !open;
-          menu.classList.toggle("open", open);
-        };
-
-        wrap.append(btn, menu);
-        renderBtn();
-        return wrap;
-      }
-
       function filtros() {
         if (!Array.isArray(ativos))
           ativos = cols.length
@@ -1204,19 +1106,61 @@
         const sels = usados.map((k) => {
           const b = rows.filter((r) => passa(r, k)),
             o = cont2(b, k),
-            v = flt[k] || [];
-          return multiSelect(k, nomeF(k), Object.keys(o).sort(), v);
+            v = flt[k] || "";
+          if (v && !o[v]) o[v] = 0;
+          const s = h(
+            "select",
+            { id: "flt" + k },
+            h("option", { value: "" }, `Todos (${b.length})`),
+            ...Object.keys(o)
+              .sort()
+              .map((x) =>
+                h("option", { value: x }, `${x.slice(0, 50)} (${o[x]})`),
+              ),
+          );
+          s.value = v;
+          s.onchange = () => {
+            flt[k] = s.value;
+            page = 0;
+            render();
+          };
+          const x = h(
+            "button",
+            {
+              ariaLabel: "Remover filtro " + nomeF(k),
+              onclick: () => {
+                delete flt[k];
+                ativos = usados.filter((y) => y !== k);
+                guarda();
+                render();
+              },
+            },
+            "×",
+          );
+          return h(
+            "div",
+            { className: "box" },
+            h("small", {}, nomeF(k)),
+            h("br"),
+            s,
+            " ",
+            x,
+          );
         });
         const mais = h(
           "select",
-          { ariaLabel: "Adicionar filtro" },
-          h("option", { value: "" }, "+ Adicionar filtro"),
+          { multiple, size: 4, ariaLabel: "Adicionar filtros" },
+          h("option", { value: "" }, "+ Adicionar filtros"),
           ...[{ k: "_sag", n: "SAG" }, ...cols]
             .filter((c) => !usados.includes(c.k))
             .map((c) => h("option", { value: c.k }, c.n.slice(0, 50))),
         );
         mais.onchange = () => {
-          ativos = [...usados, mais.value];
+          const novos = Array.from(mais.selectedOptions).map(
+            (o) => o.value,
+          );
+          ativos = [...usados, ...novos.filter((y) => !usados.includes(y))];
+          mais.value = "";
           guarda();
           render();
         };
