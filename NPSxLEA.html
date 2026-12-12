@@ -23,7 +23,7 @@
         --tx: #0f0f72;
         --mu: #55557f;
         --ln: #d8d5f0;
-        --pr: #2a01cc;
+        --pr: #2800C8;
         --on: #fff;
         --hi: #c4145a;
         --soft: #eae6fc;
@@ -75,15 +75,15 @@
         gap: 8px;
         align-items: center;
         padding: 12px 18px;
-        background: #0f0f72;
+        background: #2800C8;
         color: #fff;
-        border-bottom: 4px solid #2a01cc;
+        border-bottom: 4px solid #5b3fd6;
       }
       header small {
         color: #fff;
       }
       header button.p {
-        background: #2a01cc;
+        background: #2800C8;
         color: #fff;
         border-color: #fff;
       }
@@ -601,8 +601,10 @@
               nome.focus();
               return say("Informe seu nome antes de salvar.");
             }
-            // Se marcar para reportar, valida todas as caixas de seleção
-            if (repToggle.checked) {
+            // Se marcar para reportar, valida todas as caixas de seleção.
+            // Em monitorias já concluídas (Analisados), NÃO re-trava: permite refazer
+            // o report e editar a análise sem bloquear por campos que já foram preenchidos.
+            if (repToggle.checked && !done(r)) {
               const faltando = pendentes(r);
               if (faltando.length) {
                 return say("Faltam marcações: " + faltando.join(", "));

@@ -36,8 +36,59 @@
             '</button>' +
             '<div class="collapse navbar-collapse" id="appNavigation">' +
                 '<div class="navbar-nav ms-lg-auto py-2 py-lg-0">' + links + '</div>' +
+                '<div class="app-user ms-lg-2 py-2 py-lg-0" id="appUser"></div>' +
             '</div>' +
         '</div>';
 
     document.body.insertBefore(nav, document.body.firstChild);
+
+    // Indicador do usuário conectado (avatar/ícone + primeiro nome)
+    (async function () {
+        const box = document.getElementById('appUser');
+        if (!box) return;
+        try {
+            const { getSession, getProfile } = await import('./auth.js');
+            const user = await getSession();
+            if (!user) return;
+
+            const meta = user.user_metadata || {};
+            let nome = meta.full_name || meta.name || meta.user_name || '';
+            try {
+                const profile = await getProfile();
+                if (profile && profile.nome) nome = profile.nome;
+            } catch (e) { /* perfil ainda não criado */ }
+
+            const partes = nome.trim().split(/\s+/).filter(Boolean);
+            let firstName = partes[0] || '';
+            if (!firstName) {
+                const local = (user.email || '').split('@')[0];
+                const raw = local.split(/[._-]/)[0] || local;
+                firstName = raw.charAt(0).toUpperCase() + raw.slice(1);
+            }
+
+            const avatar = meta.avatar_url || meta.picture || '';
+            if (avatar) {
+                const img = document.createElement('img');
+                img.className = 'app-user-avatar';
+                img.src = avatar;
+                img.alt = '';
+                img.setAttribute('referrerpolicy', 'no-referrer');
+                box.appendChild(img);
+            } else {
+                const icon = document.createElement('i');
+                icon.className = 'bi bi-person-circle app-user-icon';
+                icon.setAttribute('aria-hidden', 'true');
+                box.appendChild(icon);
+            }
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'app-user-name';
+            nameEl.textContent = firstName;
+            box.appendChild(nameEl);
+
+            if (user.email) box.title = user.email;
+        } catch (e) {
+            // Falha silenciosa: não quebra a navegação
+        }
+    })();
 })();

@@ -2,13 +2,14 @@
 // O Gmail aceita a URL de compose:
 //   https://mail.google.com/mail/?view=cm&fs=1&to=...&cc=...&bcc=...&su=...&body=...
 // Isso abre a conta Gmail já logada do monitor, com o e-mail pronto para enviar.
+import { GMAIL_AUTHUSER } from './config.js';
 
 /**
  * Gera a URL de "compose" do Gmail com destinatários/assunto/corpo preenchidos.
  * @param {object} opts { to:[], cc:[], bcc:[], subject, body, authuser }
  * @returns {string} URL pronta para abrir.
  */
-export function gmailComposeUrl({ to = [], cc = [], bcc = [], subject = '', body = '', authuser = null } = {}) {
+export function gmailComposeUrl({ to = [], cc = [], bcc = [], subject = '', body = '', authuser = GMAIL_AUTHUSER } = {}) {
     const params = new URLSearchParams();
     params.set('view', 'cm');
     params.set('fs', '1');

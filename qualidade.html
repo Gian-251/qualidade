@@ -1,461 +1,940 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Painel de Qualidade</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="menu.css">
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="menu.css" />
     <style>
-        :root {
-            --latam-blue: #00205b;
-            --latam-red: #e31837;
-            --line: #d9dde3;
-            --page: #f3f5f8
+      :root {
+        --latam-blue: #2800c8;
+        --latam-red: #5b3fd6;
+        --line: #d9dde3;
+        --page: #f4f3fa;
+      }
+
+      body {
+        margin: 0;
+        background: var(--page);
+        color: #222;
+      }
+      .app-content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .app-navbar {
+        background: #2800c8;
+        border-bottom: 3px solid var(--latam-red);
+        box-shadow: 0 3px 12px #102b4520;
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+      }
+      .app-navbar .navbar-brand,
+      .app-navbar .nav-link {
+        color: white;
+      }
+      .app-navbar .nav-link {
+        border-radius: 6px;
+        padding: 9px 13px;
+        transition:
+          background-color 0.18s ease,
+          color 0.18s ease;
+      }
+      .app-navbar .nav-link:hover,
+      .app-navbar .nav-link.active {
+        background: #ffffff1a;
+        color: white;
+      }
+      .app-navbar .nav-link i {
+        margin-right: 6px;
+      }
+      .app-navbar .navbar-toggler {
+        align-items: center;
+        border-color: #ffffff80;
+        color: white;
+        display: inline-flex;
+        gap: 7px;
+      }
+      .app-navbar .navbar-toggler:focus {
+        box-shadow: 0 0 0 0.2rem #ffffff55;
+      }
+
+      .btn {
+        transition:
+          transform 0.16s ease,
+          filter 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+      .btn:active {
+        transform: translateY(0);
+      }
+      :focus-visible {
+        outline: 3px solid #7c5cff80;
+        outline-offset: 2px;
+      }
+
+      .topbar {
+        align-items: center;
+        background: var(--latam-blue);
+        border-bottom: 4px solid var(--latam-red);
+        color: white;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        justify-content: space-between;
+        padding: 20px 28px;
+      }
+      .topbar h1 {
+        font-size: 22px;
+        margin: 0;
+      }
+      .topbar p {
+        font-size: 14px;
+        margin: 4px 0 0;
+        opacity: 0.9;
+      }
+
+      .page-content {
+        margin: 20px auto;
+        max-width: 1500px;
+        padding: 0 20px;
+      }
+
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 2px 8px #0000000a;
+        margin-bottom: 20px;
+        padding: 20px;
+      }
+      .panel h2 {
+        border-left: 4px solid var(--latam-red);
+        color: var(--latam-blue);
+        font-size: 18px;
+        margin: 0 0 16px;
+        padding-left: 9px;
+      }
+
+      .toolbar {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .toolbar label {
+        margin: 0;
+      }
+      .toolbar .form-select {
+        width: auto;
+      }
+
+      .btn-latam {
+        --bs-btn-bg: var(--latam-red);
+        --bs-btn-border-color: var(--latam-red);
+        --bs-btn-color: white;
+        --bs-btn-hover-bg: #1b0087;
+        --bs-btn-hover-border-color: #1b0087;
+        --bs-btn-hover-color: white;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        font-size: 13px;
+        min-width: 780px;
+      }
+      .table > :not(caption) > * > * {
+        padding: 7px 8px;
+        vertical-align: middle;
+      }
+      .table thead th {
+        background: #efeafc;
+        color: var(--latam-blue);
+        text-align: center;
+        white-space: nowrap;
+      }
+      .table tbody td {
+        text-align: center;
+      }
+      .table tbody td:first-child {
+        text-align: left;
+      }
+      .cell-input {
+        min-width: 68px;
+        padding: 5px 7px;
+        text-align: center;
+      }
+      .chart-visibility {
+        display: flex;
+        justify-content: center;
+        margin: 0;
+      }
+      .name-input {
+        min-width: 190px;
+        text-align: left;
+      }
+      .delete {
+        white-space: nowrap;
+      }
+      .calc {
+        background: #f6f8fb;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .row-hidden td:not(:has(button)) {
+        opacity: 0.5;
+      }
+      .pos {
+        color: #178a3f;
+      }
+      .neg {
+        color: #c4122e;
+      }
+
+      /* Status e observação */
+      .status-select {
+        min-width: 140px;
+      }
+      .obs-input {
+        min-width: 200px;
+        text-align: left;
+      }
+      .st-ferias {
+        background: #fff3cd;
+      }
+      .st-transferido {
+        background: #cfe2ff;
+      }
+      .st-demissao {
+        background: #f8d7da;
+      }
+      .st-afastado {
+        background: #e2d9f3;
+      }
+      .st-outro {
+        background: #e9ecef;
+      }
+      .row-status td:first-child {
+        box-shadow: inset 4px 0 0 #f0ad4e;
+      }
+
+      .status-legend {
+        color: #626a73;
+        display: flex;
+        flex-wrap: wrap;
+        font-size: 12.5px;
+        gap: 8px 16px;
+        margin-top: 10px;
+      }
+      .status-legend .chip {
+        align-items: center;
+        display: inline-flex;
+        gap: 6px;
+      }
+      .status-legend .dot {
+        border-radius: 3px;
+        display: inline-block;
+        height: 12px;
+        width: 12px;
+      }
+
+      .chartbox {
+        height: 350px;
+        margin-top: 18px;
+        position: relative;
+      }
+      .chart-scroll {
+        margin-top: 18px;
+        overflow-x: auto;
+      }
+      .chart-inner {
+        height: 440px;
+        position: relative;
+        width: 100%;
+      }
+      .note {
+        color: #626a73;
+        font-size: 13px;
+        margin: 10px 0 0;
+      }
+
+      #toast {
+        background: var(--latam-blue);
+        border-radius: 6px;
+        bottom: 20px;
+        box-shadow: 0 4px 12px #0003;
+        color: white;
+        opacity: 0;
+        padding: 12px 18px;
+        pointer-events: none;
+        position: fixed;
+        right: 20px;
+        transition: opacity 0.25s;
+        z-index: 1100;
+      }
+      #toast.show {
+        opacity: 1;
+      }
+
+      @media (max-width: 850px) {
+        .chartbox {
+          height: 280px;
         }
-
-        body { margin: 0; background: var(--page); color: #222 }
-        .app-content { flex: 1; min-width: 0 }
-
-        .app-navbar {
-            background: #0b2850;
-            border-bottom: 3px solid var(--latam-red);
-            box-shadow: 0 3px 12px #102b4520;
-            position: sticky;
-            top: 0;
-            z-index: 1020
-        }
-        .app-navbar .navbar-brand, .app-navbar .nav-link { color: white }
-        .app-navbar .nav-link { border-radius: 6px; padding: 9px 13px; transition: background-color .18s ease, color .18s ease }
-        .app-navbar .nav-link:hover, .app-navbar .nav-link.active { background: #ffffff1a; color: white }
-        .app-navbar .nav-link i { margin-right: 6px }
-        .app-navbar .navbar-toggler { align-items: center; border-color: #ffffff80; color: white; display: inline-flex; gap: 7px }
-        .app-navbar .navbar-toggler:focus { box-shadow: 0 0 0 .2rem #ffffff55 }
-
-        .btn { transition: transform .16s ease, filter .16s ease, box-shadow .16s ease }
-        .btn:hover { transform: translateY(-1px) }
-        .btn:active { transform: translateY(0) }
-        :focus-visible { outline: 3px solid #2788a580; outline-offset: 2px }
-
         .topbar {
-            align-items: center;
-            background: var(--latam-blue);
-            border-bottom: 4px solid var(--latam-red);
-            color: white;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 16px;
-            justify-content: space-between;
-            padding: 20px 28px
+          padding: 18px 20px;
         }
-        .topbar h1 { font-size: 22px; margin: 0 }
-        .topbar p { font-size: 14px; margin: 4px 0 0; opacity: .9 }
-
-        .page-content { margin: 20px auto; max-width: 1500px; padding: 0 20px }
-
-        .panel {
-            background: white;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            box-shadow: 0 2px 8px #0000000a;
-            margin-bottom: 20px;
-            padding: 20px
+        .page-content {
+          padding: 0 12px;
         }
-        .panel h2 { border-left: 4px solid var(--latam-red); color: var(--latam-blue); font-size: 18px; margin: 0 0 16px; padding-left: 9px }
-
-        .toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px }
-        .toolbar label { margin: 0 }
-        .toolbar .form-select { width: auto }
-
-        .btn-latam {
-            --bs-btn-bg: var(--latam-red);
-            --bs-btn-border-color: var(--latam-red);
-            --bs-btn-color: white;
-            --bs-btn-hover-bg: #bd1230;
-            --bs-btn-hover-border-color: #bd1230;
-            --bs-btn-hover-color: white
-        }
-
-        .table-wrap { overflow-x: auto }
-        table { font-size: 13px; min-width: 780px }
-        .table > :not(caption) > * > * { padding: 7px 8px; vertical-align: middle }
-        .table thead th { background: #e8edf5; color: var(--latam-blue); text-align: center; white-space: nowrap }
-        .table tbody td { text-align: center }
-        .table tbody td:first-child { text-align: left }
-        .cell-input { min-width: 68px; padding: 5px 7px; text-align: center }
-        .chart-visibility { display: flex; justify-content: center; margin: 0 }
-        .name-input { min-width: 190px; text-align: left }
-        .delete { white-space: nowrap }
-        .calc { background: #f6f8fb; font-weight: 600; white-space: nowrap }
-        .row-hidden td:not(:has(button)) { opacity: .5 }
-        .pos { color: #178a3f }
-        .neg { color: #c4122e }
-
-        /* Status e observação */
-        .status-select { min-width: 140px }
-        .obs-input { min-width: 200px; text-align: left }
-        .st-ferias { background: #fff3cd }
-        .st-transferido { background: #cfe2ff }
-        .st-demissao { background: #f8d7da }
-        .st-afastado { background: #e2d9f3 }
-        .st-outro { background: #e9ecef }
-        .row-status td:first-child { box-shadow: inset 4px 0 0 #f0ad4e }
-
-        .status-legend { color: #626a73; display: flex; flex-wrap: wrap; font-size: 12.5px; gap: 8px 16px; margin-top: 10px }
-        .status-legend .chip { align-items: center; display: inline-flex; gap: 6px }
-        .status-legend .dot { border-radius: 3px; display: inline-block; height: 12px; width: 12px }
-
-        .chartbox { height: 350px; margin-top: 18px; position: relative }
-        .chart-scroll { margin-top: 18px; overflow-x: auto }
-        .chart-inner { height: 440px; position: relative; width: 100% }
-        .note { color: #626a73; font-size: 13px; margin: 10px 0 0 }
-
-        #toast {
-            background: var(--latam-blue);
-            border-radius: 6px;
-            bottom: 20px;
-            box-shadow: 0 4px 12px #0003;
-            color: white;
-            opacity: 0;
-            padding: 12px 18px;
-            pointer-events: none;
-            position: fixed;
-            right: 20px;
-            transition: opacity .25s;
-            z-index: 1100
-        }
-        #toast.show { opacity: 1 }
-
-        @media (max-width: 850px) {
-            .chartbox { height: 280px }
-            .topbar { padding: 18px 20px }
-            .page-content { padding: 0 12px }
-        }
+      }
     </style>
-</head>
+  </head>
 
-<body>
+  <body>
     <div class="app-content">
-        <header class="topbar">
-            <div>
-                <h1>Painel de Qualidade</h1>
-                <p>Monitoramento de agentes e supervisores</p>
-            </div>
-            <div class="d-flex align-items-center flex-wrap gap-2">
-                <button class="btn btn-light btn-sm" type="button" onclick="window.__syncQualidadeNow && window.__syncQualidadeNow()"><i class="bi bi-database-down" aria-hidden="true"></i> 💾 Salvar no banco</button>
-                <button class="btn btn-light btn-sm" type="button" onclick="exportAll()"><i class="bi bi-box-arrow-down" aria-hidden="true"></i> Exportar tudo</button>
-                <button class="btn btn-light btn-sm" type="button" onclick="importAll()"><i class="bi bi-box-arrow-in-up" aria-hidden="true"></i> Importar tudo</button>
-                <label for="month" class="form-label mb-0 ms-2">Mês de referência:</label>
-                <input class="form-control" id="month" type="month" value="2026-11" style="width: 160px">
-            </div>
-        </header>
+      <header class="topbar">
+        <div>
+          <h1>Painel de Qualidade</h1>
+          <p>Monitoramento de agentes e supervisores</p>
+        </div>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <button
+            class="btn btn-light btn-sm"
+            type="button"
+            onclick="window.__syncQualidadeNow && window.__syncQualidadeNow()"
+          >
+            <i class="bi bi-database-down" aria-hidden="true"></i> 💾 Salvar no
+            banco
+          </button>
+          <button
+            class="btn btn-light btn-sm"
+            type="button"
+            onclick="exportAll()"
+          >
+            <i class="bi bi-box-arrow-down" aria-hidden="true"></i> Exportar
+            tudo
+          </button>
+          <button
+            class="btn btn-light btn-sm"
+            type="button"
+            onclick="importAll()"
+          >
+            <i class="bi bi-box-arrow-in-up" aria-hidden="true"></i> Importar
+            tudo
+          </button>
+          <label for="month" class="form-label mb-0 ms-2"
+            >Mês de referência:</label
+          >
+          <input
+            class="form-control"
+            id="month"
+            type="month"
+            value="2026-11"
+            style="width: 160px"
+          />
+        </div>
+      </header>
 
-        <main class="page-content">
-            <section class="panel">
-                <h2>Agentes — NPS, FCR, TMO e QA</h2>
-                <div class="toolbar">
-                    <button class="btn btn-latam" type="button" onclick="addAgent()"><i class="bi bi-person-plus" aria-hidden="true"></i> Adicionar agente</button>
-                    <label for="agentMetric">Indicador:</label>
-                    <select class="form-select" id="agentMetric" onchange="updateAgentChart()">
-                        <option value="nps">NPS</option>
-                        <option value="fcr">FCR (%)</option>
-                        <option value="tmo">TMO (segundos)</option>
-                        <option value="qa">QA (%)</option>
-                    </select>
-                    <button class="btn btn-outline-secondary" type="button" onclick="exportCSV('agents')"><i class="bi bi-download" aria-hidden="true"></i> Exportar agentes CSV</button>
-                    <button class="btn btn-outline-secondary" type="button" onclick="importCSV('agents')"><i class="bi bi-upload" aria-hidden="true"></i> Importar agentes CSV</button>
-                </div>
-                <div class="table-wrap"><table class="table table-bordered table-sm mb-0" id="agentTable"></table></div>
-                <p class="note">Edite os campos diretamente na tabela. As alterações são salvas automaticamente no navegador. Use “Status” e “Observação” para registrar férias, transferência, pedido de demissão etc.</p>
-                <div class="chartbox"><canvas id="agentChartCanvas"></canvas></div>
-                <div class="status-legend" id="agentStatusLegend"></div>
-            </section>
+      <main class="page-content">
+        <section class="panel">
+          <h2>Agentes — NPS, FCR, TMO e QA</h2>
+          <div class="toolbar">
+            <button class="btn btn-latam" type="button" onclick="addAgent()">
+              <i class="bi bi-person-plus" aria-hidden="true"></i> Adicionar
+              agente
+            </button>
+            <label for="agentMetric">Indicador:</label>
+            <select
+              class="form-select"
+              id="agentMetric"
+              onchange="updateAgentChart()"
+            >
+              <option value="nps">NPS</option>
+              <option value="fcr">FCR (%)</option>
+              <option value="tmo">TMO (segundos)</option>
+              <option value="qa">QA (%)</option>
+            </select>
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              onclick="exportCSV('agents')"
+            >
+              <i class="bi bi-download" aria-hidden="true"></i> Exportar agentes
+              CSV
+            </button>
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              onclick="importCSV('agents')"
+            >
+              <i class="bi bi-upload" aria-hidden="true"></i> Importar agentes
+              CSV
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table
+              class="table table-bordered table-sm mb-0"
+              id="agentTable"
+            ></table>
+          </div>
+          <p class="note">
+            Edite os campos diretamente na tabela. As alterações são salvas
+            automaticamente no navegador. Use “Status” e “Observação” para
+            registrar férias, transferência, pedido de demissão etc.
+          </p>
+          <div class="chartbox"><canvas id="agentChartCanvas"></canvas></div>
+          <div class="status-legend" id="agentStatusLegend"></div>
+        </section>
 
-            <!-- Seções de supervisores (NPS, FCR, TMO e QA) geradas por JavaScript -->
-            <div id="supSections"></div>
+        <!-- Seções de supervisores (NPS, FCR, TMO e QA) geradas por JavaScript -->
+        <div id="supSections"></div>
 
-            <div class="toolbar">
-                <button class="btn btn-latam" type="button" onclick="exportAll()"><i class="bi bi-box-arrow-down" aria-hidden="true"></i> Exportar tudo</button>
-                <button class="btn btn-latam" type="button" onclick="importAll()"><i class="bi bi-box-arrow-in-up" aria-hidden="true"></i> Importar tudo</button>
-                <button class="btn btn-outline-secondary" type="button" onclick="resetData()"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restaurar dados de exemplo</button>
-                <button class="btn btn-outline-danger" type="button" onclick="clearData()"><i class="bi bi-trash3" aria-hidden="true"></i> Limpar todos os dados</button>
-            </div>
-        </main>
+        <div class="toolbar">
+          <button class="btn btn-latam" type="button" onclick="exportAll()">
+            <i class="bi bi-box-arrow-down" aria-hidden="true"></i> Exportar
+            tudo
+          </button>
+          <button class="btn btn-latam" type="button" onclick="importAll()">
+            <i class="bi bi-box-arrow-in-up" aria-hidden="true"></i> Importar
+            tudo
+          </button>
+          <button
+            class="btn btn-outline-secondary"
+            type="button"
+            onclick="resetData()"
+          >
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+            Restaurar dados de exemplo
+          </button>
+          <button
+            class="btn btn-outline-danger"
+            type="button"
+            onclick="clearData()"
+          >
+            <i class="bi bi-trash3" aria-hidden="true"></i> Limpar todos os
+            dados
+          </button>
+        </div>
+      </main>
     </div>
 
-    <div id="toast" role="status" aria-live="polite">Ação realizada com sucesso!</div>
+    <div id="toast" role="status" aria-live="polite">
+      Ação realizada com sucesso!
+    </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        /* ===== Configuração dos indicadores dos supervisores ===== */
-        const IND = {
-            nps: { label: 'NPS', higherIsBetter: true },
-            fcr: { label: 'FCR (%)', higherIsBetter: true },
-            tmo: { label: 'TMO (s)', higherIsBetter: false },
-            qa:  { label: 'QA (%)', higherIsBetter: true }
+      /* ===== Configuração dos indicadores dos supervisores ===== */
+      const IND = {
+        nps: { label: "NPS", higherIsBetter: true },
+        fcr: { label: "FCR (%)", higherIsBetter: true },
+        tmo: { label: "TMO (s)", higherIsBetter: false },
+        qa: { label: "QA (%)", higherIsBetter: true },
+      };
+      const WEEKS = ["w1", "w2", "w3", "w4"];
+
+      /* ===== Status do agente/supervisor ===== */
+      const STATUS = {
+        ativo: "Ativo",
+        ferias: "Férias",
+        transferido: "Transferido",
+        demissao: "Pediu demissão",
+        afastado: "Afastado",
+        outro: "Outro",
+      };
+
+      function isInactive(item) {
+        return !!item.status && item.status !== "ativo";
+      }
+
+      // Nome com o status entre parênteses (usado nos gráficos)
+      function nameWithStatus(item) {
+        return isInactive(item) && STATUS[item.status]
+          ? `${item.name} (${STATUS[item.status]})`
+          : item.name;
+      }
+
+      // Cores dos gráficos por status (do tom mais claro ao mais escuro: 1ª a 4ª semana)
+      const STATUS_COLORS = {
+        ferias: ["#ffe08a", "#ffc83d", "#f0a500", "#b87d00"],
+        transferido: ["#a5d8ff", "#6bbcf5", "#2f9be0", "#1670b3"],
+        demissao: ["#d9b3b3", "#bf8080", "#9e4d4d", "#6b2b2b"],
+        afastado: ["#d6c7f0", "#b399e0", "#8a66cc", "#5e3a9e"],
+        outro: ["#d0d4d9", "#aab0b7", "#7f868e", "#555b62"],
+      };
+
+      // Cor da barra/ponto: padrão se ativo, tom do status se não
+      function colorFor(item, shade, base) {
+        return isInactive(item) && STATUS_COLORS[item.status]
+          ? STATUS_COLORS[item.status][shade]
+          : base;
+      }
+
+      // Cor do nome no eixo X (escurecida conforme o status)
+      function statusTickColor(list) {
+        return (ctx) => {
+          const it = list[ctx.index];
+          return it && isInactive(it) && STATUS_COLORS[it.status]
+            ? STATUS_COLORS[it.status][3]
+            : "#666";
         };
-        const WEEKS = ['w1', 'w2', 'w3', 'w4'];
+      }
 
-        /* ===== Status do agente/supervisor ===== */
-        const STATUS = {
-            ativo: 'Ativo',
-            ferias: 'Férias',
-            transferido: 'Transferido',
-            demissao: 'Pediu demissão',
-            afastado: 'Afastado',
-            outro: 'Outro'
-        };
+      function statusLegend() {
+        const chips = Object.entries(STATUS_COLORS)
+          .map(
+            ([k, c]) =>
+              `<span class="chip"><span class="dot" style="background:${c[2]}"></span>${STATUS[k]}</span>`,
+          )
+          .join("");
+        return `<span class="chip"><span class="dot" style="background:#00205b"></span>Ativo (cores padrão)</span>${chips}`;
+      }
 
-        function isInactive(item) {
-            return !!item.status && item.status !== 'ativo';
-        }
+      function statusSelect(value, index, kind) {
+        const v = STATUS[value] ? value : "ativo";
+        return `<select class="form-select form-select-sm status-select st-${v}" data-kind="${kind}" data-i="${index}" data-field="status" onchange="editCell(this)" aria-label="Status">${Object.entries(
+          STATUS,
+        )
+          .map(
+            ([k, l]) =>
+              `<option value="${k}" ${k === v ? "selected" : ""}>${l}</option>`,
+          )
+          .join("")}</select>`;
+      }
 
-        // Nome com o status entre parênteses (usado nos gráficos)
-        function nameWithStatus(item) {
-            return isInactive(item) && STATUS[item.status] ? `${item.name} (${STATUS[item.status]})` : item.name;
-        }
+      // 1ª a 4ª semana: tons de azul (do mais claro ao #00205b); índice 4 = resultado mensal (vermelho)
+      const COLORS = ["#9db4de", "#6485c4", "#2f58a8", "#00205b", "#e31837"];
 
-        // Cores dos gráficos por status (do tom mais claro ao mais escuro: 1ª a 4ª semana)
-        const STATUS_COLORS = {
-            ferias:      ['#ffe08a', '#ffc83d', '#f0a500', '#b87d00'],
-            transferido: ['#a5d8ff', '#6bbcf5', '#2f9be0', '#1670b3'],
-            demissao:    ['#d9b3b3', '#bf8080', '#9e4d4d', '#6b2b2b'],
-            afastado:    ['#d6c7f0', '#b399e0', '#8a66cc', '#5e3a9e'],
-            outro:       ['#d0d4d9', '#aab0b7', '#7f868e', '#555b62']
-        };
-
-        // Cor da barra/ponto: padrão se ativo, tom do status se não
-        function colorFor(item, shade, base) {
-            return isInactive(item) && STATUS_COLORS[item.status] ? STATUS_COLORS[item.status][shade] : base;
-        }
-
-        // Cor do nome no eixo X (escurecida conforme o status)
-        function statusTickColor(list) {
-            return ctx => {
-                const it = list[ctx.index];
-                return it && isInactive(it) && STATUS_COLORS[it.status] ? STATUS_COLORS[it.status][3] : '#666';
-            };
-        }
-
-        function statusLegend() {
-            const chips = Object.entries(STATUS_COLORS).map(([k, c]) => `<span class="chip"><span class="dot" style="background:${c[2]}"></span>${STATUS[k]}</span>`).join('');
-            return `<span class="chip"><span class="dot" style="background:#00205b"></span>Ativo (cores padrão)</span>${chips}`;
-        }
-
-        function statusSelect(value, index, kind) {
-            const v = STATUS[value] ? value : 'ativo';
-            return `<select class="form-select form-select-sm status-select st-${v}" data-kind="${kind}" data-i="${index}" data-field="status" onchange="editCell(this)" aria-label="Status">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
-        }
-
-        // 1ª a 4ª semana: tons de azul (do mais claro ao #00205b); índice 4 = resultado mensal (vermelho)
-        const COLORS = ['#9db4de', '#6485c4', '#2f58a8', '#00205b', '#e31837'];
-
-        // Rótulos de valores dentro dos gráficos
-        // Plugin próprio (sem dependência externa): desenha o valor de cada barra/ponto.
-        // Opções por dataset em `vl`: { rotate: true } para texto vertical, { box: true } para quadro branco, { size } para fonte.
-        const valueLabels = {
-            id: 'valueLabels',
-            afterDatasetsDraw(chart) {
-                const ctx = chart.ctx;
-                chart.data.datasets.forEach((ds, di) => {
-                    if (!chart.isDatasetVisible(di)) return;
-                    const o = ds.vl || {};
-                    const size = o.size || 12;
-                    chart.getDatasetMeta(di).data.forEach((el, i) => {
-                        const v = Number(ds.data[i]);
-                        if (isNaN(v)) return;
-                        const text = fmt(v);
-                        const neg = v < 0;
-                        ctx.save();
-                        ctx.font = `bold ${size}px sans-serif`;
-                        ctx.fillStyle = '#222';
-                        if (o.box) {
-                            const w = ctx.measureText(text).width + 10;
-                            const h = size + 6;
-                            const bx = el.x - w / 2;
-                            const by = el.y - h - 8;
-                            ctx.fillStyle = '#fff';
-                            ctx.strokeStyle = '#6c757d';
-                            ctx.lineWidth = 1;
-                            ctx.fillRect(bx, by, w, h);
-                            ctx.strokeRect(bx, by, w, h);
-                            ctx.fillStyle = '#222';
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText(text, el.x, by + h / 2);
-                        } else if (o.rotate) {
-                            ctx.translate(el.x, el.y + (neg ? 6 : -6));
-                            ctx.rotate(-Math.PI / 2);
-                            ctx.textAlign = neg ? 'right' : 'left';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText(text, 0, 0);
-                        } else {
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = neg ? 'top' : 'bottom';
-                            ctx.fillText(text, el.x, el.y + (neg ? 6 : -6));
-                        }
-                        ctx.restore();
-                    });
-                });
-            }
-        };
-
-        // Legenda padrão dos gráficos (sempre visível, no topo)
-        function stdLegend() {
-            return {
-                display: true, position: 'top',
-                labels: {
-                    usePointStyle: true, boxWidth: 10, padding: 16, font: { size: 13 },
-                    generateLabels(chart) {
-                        return Chart.defaults.plugins.legend.labels.generateLabels(chart).map(l => {
-                            const ds = chart.data.datasets[l.datasetIndex];
-                            if (ds && ds.legendColor) { l.fillStyle = ds.legendColor; l.strokeStyle = ds.legendColor; }
-                            return l;
-                        });
-                    }
-                }
-            };
-        }
-
-        /* ===== Dados de exemplo ===== */
-        const defaultAgents = [
-            { name: "Agente 1", status: "ativo", obs: "", nps1: 65, nps2: 70, fcr1: 77, fcr2: 80, tmo1: 739, tmo2: 710, qa1: 85, qa2: 88 },
-            { name: "Agente 2", status: "ativo", obs: "", nps1: 33, nps2: 45, fcr1: 72, fcr2: 75, tmo1: 810, tmo2: 790, qa1: 78, qa2: 82 },
-            { name: "Agente 3", status: "ativo", obs: "", nps1: 10, nps2: 18, fcr1: 68, fcr2: 70, tmo1: 925, tmo2: 890, qa1: 74, qa2: 76 },
-            { name: "Agente 4", status: "ativo", obs: "", nps1: -6, nps2: 5, fcr1: 61, fcr2: 65, tmo1: 1020, tmo2: 980, qa1: 65, qa2: 69 }
-        ];
-        const baseSup = [
-            { bp: "4878456", name: "RENATA DA CRUZ ALMEIDA DAMASCENO", sag: "PV2", local: "SSA", w1: 22, w2: 33, w3: 15, w4: -100, month: 17 },
-            { bp: "4688605", name: "CAROLINA FERNANDA DE OLIVEIRA SOARES", sag: "PV2", local: "HOME SAO", w1: 38, w2: 27, w3: 85, w4: 100, month: 53 },
-            { bp: "4510716", name: "PALLOMA FREIRE RODRIGUES DE OLIVEIRA", sag: "PV2", local: "SAO", w1: 65, w2: 17, w3: 46, w4: 0, month: 35 },
-            { bp: "4878453", name: "REBECA SANTANA FERREIRA", sag: "PV2", local: "BA", w1: 6, w2: -12, w3: 33, w4: 100, month: 29 },
-            { bp: "4878457", name: "JONATHAN VICTOR DE SANTANA DA SILVA", sag: "PV2", local: "SSA", w1: 45, w2: 33, w3: 94, w4: 30, month: 58 },
-            { bp: "4870037", name: "ANDERSON SILVA SANTOS", sag: "DDT", local: "BA", w1: 67, w2: 83, w3: 8, w4: 56, month: 54 },
-            { bp: "4794854", name: "FRANCISCO LEON QUEIROZ MENDES", sag: "PV2", local: "SSA", w1: 60, w2: 0, w3: 18, w4: 100, month: 35 },
-            { bp: "4888879", name: "ELEN EVELYN CERQUEIRA CORREA", sag: "", local: "", w1: 0, w2: 0, w3: 45, w4: 71, month: 58 }
-        ];
-
-        function emptyInd() { return { w1: 0, w2: 0, w3: 0, w4: 0, month: 0 }; }
-
-        // Gera valores de exemplo (determinísticos) para FCR, TMO e QA
-        function sample(base, spread, i, step) {
-            const o = {};
-            WEEKS.forEach((w, k) => { o[w] = base + ((i * 7 + k * 5) % spread) * step; });
-            o.month = Math.round(WEEKS.reduce((s, w) => s + o[w], 0) / 4);
-            return o;
-        }
-
-        function buildDefaultSup() {
-            return baseSup.map((s, i) => ({
-                bp: s.bp, name: s.name, sag: s.sag, local: s.local, status: 'ativo', obs: '',
-                nps: { w1: s.w1, w2: s.w2, w3: s.w3, w4: s.w4, month: s.month },
-                fcr: sample(66, 12, i, 1),
-                tmo: sample(780, 9, i, 15),
-                qa: sample(72, 14, i, 1)
-            }));
-        }
-
-        // Converte o formato antigo (apenas NPS) para o novo formato
-        function migrateOldSup(old) {
-            return old.map(s => ({
-                bp: s.bp ?? '', name: s.name ?? '', sag: s.sag ?? '', local: s.local ?? '', status: 'ativo', obs: '',
-                nps: { w1: s.w1 || 0, w2: s.w2 || 0, w3: s.w3 || 0, w4: s.w4 || 0, month: s.month || 0 },
-                fcr: emptyInd(), tmo: emptyInd(), qa: emptyInd()
-            }));
-        }
-
-        function normalizeSup(list) {
-            return list.map(s => {
-                const o = {
-                    bp: s.bp ?? '', name: s.name ?? '', sag: s.sag ?? '', local: s.local ?? '',
-                    status: s.status || 'ativo', obs: s.obs ?? '',
-                    chartVisible: s.chartVisible !== false
-                };
-                Object.keys(IND).forEach(k => { o[k] = { ...emptyInd(), ...(s[k] || {}) }; });
-                return o;
+      // Rótulos de valores dentro dos gráficos
+      // Plugin próprio (sem dependência externa): desenha o valor de cada barra/ponto.
+      // Opções por dataset em `vl`: { rotate: true } para texto vertical, { box: true } para quadro branco, { size } para fonte.
+      const valueLabels = {
+        id: "valueLabels",
+        afterDatasetsDraw(chart) {
+          const ctx = chart.ctx;
+          chart.data.datasets.forEach((ds, di) => {
+            if (!chart.isDatasetVisible(di)) return;
+            const o = ds.vl || {};
+            const size = o.size || 12;
+            chart.getDatasetMeta(di).data.forEach((el, i) => {
+              const v = Number(ds.data[i]);
+              if (isNaN(v)) return;
+              const text = fmt(v);
+              const neg = v < 0;
+              ctx.save();
+              ctx.font = `bold ${size}px sans-serif`;
+              ctx.fillStyle = "#222";
+              if (o.box) {
+                const w = ctx.measureText(text).width + 10;
+                const h = size + 6;
+                const bx = el.x - w / 2;
+                const by = el.y - h - 8;
+                ctx.fillStyle = "#fff";
+                ctx.strokeStyle = "#6c757d";
+                ctx.lineWidth = 1;
+                ctx.fillRect(bx, by, w, h);
+                ctx.strokeRect(bx, by, w, h);
+                ctx.fillStyle = "#222";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(text, el.x, by + h / 2);
+              } else if (o.rotate) {
+                ctx.translate(el.x, el.y + (neg ? 6 : -6));
+                ctx.rotate(-Math.PI / 2);
+                ctx.textAlign = neg ? "right" : "left";
+                ctx.textBaseline = "middle";
+                ctx.fillText(text, 0, 0);
+              } else {
+                ctx.textAlign = "center";
+                ctx.textBaseline = neg ? "top" : "bottom";
+                ctx.fillText(text, el.x, el.y + (neg ? 6 : -6));
+              }
+              ctx.restore();
             });
+          });
+        },
+      };
+
+      // Legenda padrão dos gráficos (sempre visível, no topo)
+      function stdLegend() {
+        return {
+          display: true,
+          position: "top",
+          labels: {
+            usePointStyle: true,
+            boxWidth: 10,
+            padding: 16,
+            font: { size: 13 },
+            generateLabels(chart) {
+              return Chart.defaults.plugins.legend.labels
+                .generateLabels(chart)
+                .map((l) => {
+                  const ds = chart.data.datasets[l.datasetIndex];
+                  if (ds && ds.legendColor) {
+                    l.fillStyle = ds.legendColor;
+                    l.strokeStyle = ds.legendColor;
+                  }
+                  return l;
+                });
+            },
+          },
+        };
+      }
+
+      /* ===== Dados de exemplo ===== */
+      const defaultAgents = [
+        {
+          name: "Agente 1",
+          status: "ativo",
+          obs: "",
+          nps1: 65,
+          nps2: 70,
+          fcr1: 77,
+          fcr2: 80,
+          tmo1: 739,
+          tmo2: 710,
+          qa1: 85,
+          qa2: 88,
+        },
+        {
+          name: "Agente 2",
+          status: "ativo",
+          obs: "",
+          nps1: 33,
+          nps2: 45,
+          fcr1: 72,
+          fcr2: 75,
+          tmo1: 810,
+          tmo2: 790,
+          qa1: 78,
+          qa2: 82,
+        },
+        {
+          name: "Agente 3",
+          status: "ativo",
+          obs: "",
+          nps1: 10,
+          nps2: 18,
+          fcr1: 68,
+          fcr2: 70,
+          tmo1: 925,
+          tmo2: 890,
+          qa1: 74,
+          qa2: 76,
+        },
+        {
+          name: "Agente 4",
+          status: "ativo",
+          obs: "",
+          nps1: -6,
+          nps2: 5,
+          fcr1: 61,
+          fcr2: 65,
+          tmo1: 1020,
+          tmo2: 980,
+          qa1: 65,
+          qa2: 69,
+        },
+      ];
+      const baseSup = [
+        {
+          bp: "4878456",
+          name: "RENATA DA CRUZ ALMEIDA DAMASCENO",
+          sag: "PV2",
+          local: "SSA",
+          w1: 22,
+          w2: 33,
+          w3: 15,
+          w4: -100,
+          month: 17,
+        },
+        {
+          bp: "4688605",
+          name: "CAROLINA FERNANDA DE OLIVEIRA SOARES",
+          sag: "PV2",
+          local: "HOME SAO",
+          w1: 38,
+          w2: 27,
+          w3: 85,
+          w4: 100,
+          month: 53,
+        },
+        {
+          bp: "4510716",
+          name: "PALLOMA FREIRE RODRIGUES DE OLIVEIRA",
+          sag: "PV2",
+          local: "SAO",
+          w1: 65,
+          w2: 17,
+          w3: 46,
+          w4: 0,
+          month: 35,
+        },
+        {
+          bp: "4878453",
+          name: "REBECA SANTANA FERREIRA",
+          sag: "PV2",
+          local: "BA",
+          w1: 6,
+          w2: -12,
+          w3: 33,
+          w4: 100,
+          month: 29,
+        },
+        {
+          bp: "4878457",
+          name: "JONATHAN VICTOR DE SANTANA DA SILVA",
+          sag: "PV2",
+          local: "SSA",
+          w1: 45,
+          w2: 33,
+          w3: 94,
+          w4: 30,
+          month: 58,
+        },
+        {
+          bp: "4870037",
+          name: "ANDERSON SILVA SANTOS",
+          sag: "DDT",
+          local: "BA",
+          w1: 67,
+          w2: 83,
+          w3: 8,
+          w4: 56,
+          month: 54,
+        },
+        {
+          bp: "4794854",
+          name: "FRANCISCO LEON QUEIROZ MENDES",
+          sag: "PV2",
+          local: "SSA",
+          w1: 60,
+          w2: 0,
+          w3: 18,
+          w4: 100,
+          month: 35,
+        },
+        {
+          bp: "4888879",
+          name: "ELEN EVELYN CERQUEIRA CORREA",
+          sag: "",
+          local: "",
+          w1: 0,
+          w2: 0,
+          w3: 45,
+          w4: 71,
+          month: 58,
+        },
+      ];
+
+      function emptyInd() {
+        return { w1: 0, w2: 0, w3: 0, w4: 0, month: 0 };
+      }
+
+      // Gera valores de exemplo (determinísticos) para FCR, TMO e QA
+      function sample(base, spread, i, step) {
+        const o = {};
+        WEEKS.forEach((w, k) => {
+          o[w] = base + ((i * 7 + k * 5) % spread) * step;
+        });
+        o.month = Math.round(WEEKS.reduce((s, w) => s + o[w], 0) / 4);
+        return o;
+      }
+
+      function buildDefaultSup() {
+        return baseSup.map((s, i) => ({
+          bp: s.bp,
+          name: s.name,
+          sag: s.sag,
+          local: s.local,
+          status: "ativo",
+          obs: "",
+          nps: { w1: s.w1, w2: s.w2, w3: s.w3, w4: s.w4, month: s.month },
+          fcr: sample(66, 12, i, 1),
+          tmo: sample(780, 9, i, 15),
+          qa: sample(72, 14, i, 1),
+        }));
+      }
+
+      // Converte o formato antigo (apenas NPS) para o novo formato
+      function migrateOldSup(old) {
+        return old.map((s) => ({
+          bp: s.bp ?? "",
+          name: s.name ?? "",
+          sag: s.sag ?? "",
+          local: s.local ?? "",
+          status: "ativo",
+          obs: "",
+          nps: {
+            w1: s.w1 || 0,
+            w2: s.w2 || 0,
+            w3: s.w3 || 0,
+            w4: s.w4 || 0,
+            month: s.month || 0,
+          },
+          fcr: emptyInd(),
+          tmo: emptyInd(),
+          qa: emptyInd(),
+        }));
+      }
+
+      function normalizeSup(list) {
+        return list.map((s) => {
+          const o = {
+            bp: s.bp ?? "",
+            name: s.name ?? "",
+            sag: s.sag ?? "",
+            local: s.local ?? "",
+            status: s.status || "ativo",
+            obs: s.obs ?? "",
+            chartVisible: s.chartVisible !== false,
+          };
+          Object.keys(IND).forEach((k) => {
+            o[k] = { ...emptyInd(), ...(s[k] || {}) };
+          });
+          return o;
+        });
+      }
+
+      let agents = [];
+      let supervisors = [];
+      let agentChartInstance = null;
+      const supCharts = {};
+      let toastTimer;
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.innerText = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+      }
+
+      function loadData() {
+        try {
+          agents =
+            JSON.parse(localStorage.getItem("qa_agents")) ||
+            structuredClone(defaultAgents);
+          agents = agents.map((agent) => ({
+            qa1: 0,
+            qa2: 0,
+            status: "ativo",
+            obs: "",
+            ...agent,
+          }));
+        } catch (error) {
+          agents = structuredClone(defaultAgents);
         }
-
-        let agents = [];
-        let supervisors = [];
-        let agentChartInstance = null;
-        const supCharts = {};
-        let toastTimer;
-
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.innerText = message;
-            toast.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+        try {
+          const v2 = JSON.parse(localStorage.getItem("qa_sup_v2"));
+          if (v2) {
+            supervisors = normalizeSup(v2);
+          } else {
+            const old = JSON.parse(localStorage.getItem("qa_sup"));
+            supervisors = old ? migrateOldSup(old) : buildDefaultSup();
+          }
+        } catch (error) {
+          supervisors = buildDefaultSup();
         }
+      }
 
-        function loadData() {
-            try {
-                agents = JSON.parse(localStorage.getItem('qa_agents')) || structuredClone(defaultAgents);
-                agents = agents.map(agent => ({ qa1: 0, qa2: 0, status: 'ativo', obs: '', ...agent }));
-            } catch (error) {
-                agents = structuredClone(defaultAgents);
-            }
-            try {
-                const v2 = JSON.parse(localStorage.getItem('qa_sup_v2'));
-                if (v2) {
-                    supervisors = normalizeSup(v2);
-                } else {
-                    const old = JSON.parse(localStorage.getItem('qa_sup'));
-                    supervisors = old ? migrateOldSup(old) : buildDefaultSup();
-                }
-            } catch (error) {
-                supervisors = buildDefaultSup();
-            }
+      function saveData() {
+        try {
+          localStorage.setItem("qa_agents", JSON.stringify(agents));
+          localStorage.setItem("qa_sup_v2", JSON.stringify(supervisors));
+        } catch (error) {
+          console.error("Erro ao salvar no localStorage", error);
+          showToast("Não foi possível salvar neste navegador");
         }
-
-        function saveData() {
-            try {
-                localStorage.setItem('qa_agents', JSON.stringify(agents));
-                localStorage.setItem('qa_sup_v2', JSON.stringify(supervisors));
-            } catch (error) {
-                console.error('Erro ao salvar no localStorage', error);
-                showToast('Não foi possível salvar neste navegador');
-            }
-            // Sincroniza com o Supabase (por usuário) - assíncrono, sem travar a UI
-            if (window.__syncQualidade) {
-                try { window.__syncQualidade(); } catch (e) { console.error('Erro ao sincronizar com Supabase:', e); }
-            }
+        // Sincroniza com o Supabase (por usuário) - assíncrono, sem travar a UI
+        if (window.__syncQualidade) {
+          try {
+            window.__syncQualidade();
+          } catch (e) {
+            console.error("Erro ao sincronizar com Supabase:", e);
+          }
         }
+      }
 
-        function esc(value) {
-            return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-        }
+      function esc(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/"/g, "&quot;");
+      }
 
-        const NUM_FIELDS = ['nps1', 'nps2', 'fcr1', 'fcr2', 'tmo1', 'tmo2', 'qa1', 'qa2', 'w1', 'w2', 'w3', 'w4', 'month'];
+      const NUM_FIELDS = [
+        "nps1",
+        "nps2",
+        "fcr1",
+        "fcr2",
+        "tmo1",
+        "tmo2",
+        "qa1",
+        "qa2",
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "month",
+      ];
 
-        function cellInput(value, field, index, kind = 'agent', cls = '', ind = '') {
-            const isNum = NUM_FIELDS.includes(field);
-            return `<input class="form-control form-control-sm cell-input ${cls}" value="${esc(value)}" data-kind="${kind}" data-i="${index}" data-field="${field}" ${ind ? `data-ind="${ind}"` : ''} onchange="editCell(this)" ${isNum ? 'type="number" step="any"' : 'type="text"'}>`;
-        }
+      function cellInput(
+        value,
+        field,
+        index,
+        kind = "agent",
+        cls = "",
+        ind = "",
+      ) {
+        const isNum = NUM_FIELDS.includes(field);
+        return `<input class="form-control form-control-sm cell-input ${cls}" value="${esc(value)}" data-kind="${kind}" data-i="${index}" data-field="${field}" ${ind ? `data-ind="${ind}"` : ""} onchange="editCell(this)" ${isNum ? 'type="number" step="any"' : 'type="text"'}>`;
+      }
 
-        /* ===== Agentes ===== */
-        function renderAgents() {
-            document.getElementById('agentTable').innerHTML = `
+      /* ===== Agentes ===== */
+      function renderAgents() {
+        document.getElementById("agentTable").innerHTML = `
                 <thead><tr><th rowspan="2">Agente</th><th rowspan="2">No gráfico</th><th rowspan="2">Status</th><th rowspan="2">Observação</th><th colspan="4">1ª semana</th><th colspan="4">2ª semana</th><th rowspan="2">Ação</th></tr>
                 <tr><th>NPS</th><th>FCR (%)</th><th>TMO (s)</th><th>QA (%)</th><th>NPS</th><th>FCR (%)</th><th>TMO (s)</th><th>QA (%)</th></tr></thead>
-                <tbody>${agents.map((agent, index) => `<tr class="${isInactive(agent) ? 'row-status' : ''}">
-                    <td>${cellInput(agent.name, 'name', index, 'agent', 'name-input')}</td>
-                    <td><label class="form-check chart-visibility"><input class="form-check-input" type="checkbox" ${agent.chartVisible !== false ? 'checked' : ''} onchange="setAgentChartVisibility(this)" aria-label="Exibir ${esc(agent.name)} no gráfico"></label></td>
-                    <td>${statusSelect(agent.status, index, 'agent')}</td>
-                    <td>${cellInput(agent.obs, 'obs', index, 'agent', 'obs-input')}</td>
-                    <td>${cellInput(agent.nps1, 'nps1', index)}</td><td>${cellInput(agent.fcr1, 'fcr1', index)}</td><td>${cellInput(agent.tmo1, 'tmo1', index)}</td><td>${cellInput(agent.qa1, 'qa1', index)}</td>
-                    <td>${cellInput(agent.nps2, 'nps2', index)}</td><td>${cellInput(agent.fcr2, 'fcr2', index)}</td><td>${cellInput(agent.tmo2, 'tmo2', index)}</td><td>${cellInput(agent.qa2, 'qa2', index)}</td>
+                <tbody>${agents
+                  .map(
+                    (
+                      agent,
+                      index,
+                    ) => `<tr class="${isInactive(agent) ? "row-status" : ""}">
+                    <td>${cellInput(agent.name, "name", index, "agent", "name-input")}</td>
+                    <td><label class="form-check chart-visibility"><input class="form-check-input" type="checkbox" ${agent.chartVisible !== false ? "checked" : ""} onchange="setAgentChartVisibility(this)" aria-label="Exibir ${esc(agent.name)} no gráfico"></label></td>
+                    <td>${statusSelect(agent.status, index, "agent")}</td>
+                    <td>${cellInput(agent.obs, "obs", index, "agent", "obs-input")}</td>
+                    <td>${cellInput(agent.nps1, "nps1", index)}</td><td>${cellInput(agent.fcr1, "fcr1", index)}</td><td>${cellInput(agent.tmo1, "tmo1", index)}</td><td>${cellInput(agent.qa1, "qa1", index)}</td>
+                    <td>${cellInput(agent.nps2, "nps2", index)}</td><td>${cellInput(agent.fcr2, "fcr2", index)}</td><td>${cellInput(agent.tmo2, "tmo2", index)}</td><td>${cellInput(agent.qa2, "qa2", index)}</td>
                     <td><button class="btn btn-sm btn-outline-danger delete" type="button" onclick="removeAgent(${index})">Excluir</button></td>
-                </tr>`).join('')}</tbody>`;
-        }
+                </tr>`,
+                  )
+                  .join("")}</tbody>`;
+      }
 
-        /* ===== Supervisores: uma seção/tabela/gráfico por indicador ===== */
-        function buildSupSections() {
-            document.getElementById('supSections').innerHTML = Object.entries(IND).map(([k, cfg]) => `
+      /* ===== Supervisores: uma seção/tabela/gráfico por indicador ===== */
+      function buildSupSections() {
+        document.getElementById("supSections").innerHTML = Object.entries(IND)
+          .map(
+            ([k, cfg]) => `
                 <section class="panel" id="supPanel_${k}">
                     <h2>Supervisores — ${cfg.label} semanal e mensal</h2>
                     <div class="toolbar">
@@ -464,449 +943,728 @@
                         <button class="btn btn-outline-secondary" type="button" onclick="importCSV('sup-${k}')"><i class="bi bi-upload" aria-hidden="true"></i> Importar ${cfg.label} CSV</button>
                     </div>
                     <div class="table-wrap"><table class="table table-bordered table-sm mb-0" id="supTable_${k}"></table></div>
-                    <p class="note">${cfg.higherIsBetter ? 'Quanto maior, melhor.' : 'Quanto menor, melhor.'} “Média semanal” é a média da 1ª à 4ª semana; “Δ Mês − Média” compara o resultado mensal com essa média. Status e observação valem para as quatro tabelas.</p>
+                    <p class="note">${cfg.higherIsBetter ? "Quanto maior, melhor." : "Quanto menor, melhor."} “Média semanal” é a média da 1ª à 4ª semana; “Δ Mês − Média” compara o resultado mensal com essa média. Status e observação valem para as quatro tabelas.</p>
                     <div class="chart-scroll"><div class="chart-inner"><canvas id="supChart_${k}"></canvas></div></div>
                     <div class="status-legend">${statusLegend()}</div>
-                </section>`).join('');
-        }
+                </section>`,
+          )
+          .join("");
+      }
 
-        function fmt(n) {
-            return Number.isInteger(n) ? String(n) : n.toFixed(1);
-        }
+      function fmt(n) {
+        return Number.isInteger(n) ? String(n) : n.toFixed(1);
+      }
 
-        function calcRow(s, k) {
-            const d = s[k];
-            const avg = WEEKS.reduce((sum, w) => sum + (Number(d[w]) || 0), 0) / 4;
-            const delta = (Number(d.month) || 0) - avg;
-            const good = IND[k].higherIsBetter ? delta > 0 : delta < 0;
-            const bad = IND[k].higherIsBetter ? delta < 0 : delta > 0;
-            return { avg, delta, cls: good ? 'pos' : bad ? 'neg' : '' };
-        }
+      function calcRow(s, k) {
+        const d = s[k];
+        const avg = WEEKS.reduce((sum, w) => sum + (Number(d[w]) || 0), 0) / 4;
+        const delta = (Number(d.month) || 0) - avg;
+        const good = IND[k].higherIsBetter ? delta > 0 : delta < 0;
+        const bad = IND[k].higherIsBetter ? delta < 0 : delta > 0;
+        return { avg, delta, cls: good ? "pos" : bad ? "neg" : "" };
+      }
 
-        function calcCells(s, k) {
-            const c = calcRow(s, k);
-            return `<td class="calc" data-calc="avg">${fmt(c.avg)}</td><td class="calc ${c.cls}" data-calc="delta">${c.delta > 0 ? '+' : ''}${fmt(c.delta)}</td>`;
-        }
+      function calcCells(s, k) {
+        const c = calcRow(s, k);
+        return `<td class="calc" data-calc="avg">${fmt(c.avg)}</td><td class="calc ${c.cls}" data-calc="delta">${c.delta > 0 ? "+" : ""}${fmt(c.delta)}</td>`;
+      }
 
-        function supToggleBtn(s, i) {
-            const vis = s.chartVisible !== false;
-            return `<button class="btn btn-sm ${vis ? 'btn-outline-primary' : 'btn-outline-secondary'}" type="button" onclick="toggleSupervisor(${i})" title="${vis ? 'Ocultar dos gráficos' : 'Mostrar nos gráficos'}" aria-pressed="${vis}"><i class="bi ${vis ? 'bi-eye' : 'bi-eye-slash'}" aria-hidden="true"></i> ${vis ? 'Ocultar' : 'Mostrar'}</button>`;
-        }
+      function supToggleBtn(s, i) {
+        const vis = s.chartVisible !== false;
+        return `<button class="btn btn-sm ${vis ? "btn-outline-primary" : "btn-outline-secondary"}" type="button" onclick="toggleSupervisor(${i})" title="${vis ? "Ocultar dos gráficos" : "Mostrar nos gráficos"}" aria-pressed="${vis}"><i class="bi ${vis ? "bi-eye" : "bi-eye-slash"}" aria-hidden="true"></i> ${vis ? "Ocultar" : "Mostrar"}</button>`;
+      }
 
-        // Vale para as quatro tabelas/gráficos (NPS, FCR, TMO e QA)
-        function toggleSupervisor(index) {
-            supervisors[index].chartVisible = supervisors[index].chartVisible === false;
-            saveData();
-            renderSup();
-            updateAllSupCharts();
-            showToast(supervisors[index].chartVisible ? 'Supervisor exibido nos gráficos' : 'Supervisor oculto dos gráficos');
-        }
+      // Vale para as quatro tabelas/gráficos (NPS, FCR, TMO e QA)
+      function toggleSupervisor(index) {
+        supervisors[index].chartVisible =
+          supervisors[index].chartVisible === false;
+        saveData();
+        renderSup();
+        updateAllSupCharts();
+        showToast(
+          supervisors[index].chartVisible
+            ? "Supervisor exibido nos gráficos"
+            : "Supervisor oculto dos gráficos",
+        );
+      }
 
-        function renderSupTable(k) {
-            document.getElementById('supTable_' + k).innerHTML = `
+      function renderSupTable(k) {
+        document.getElementById("supTable_" + k).innerHTML = `
                 <thead><tr><th>BP-SUPER</th><th>Nome supervisor</th><th>SAG</th><th>Local</th><th>Status</th><th>Observação</th><th>No gráfico</th><th>1ª semana</th><th>2ª semana</th><th>3ª semana</th><th>4ª semana</th><th>${IND[k].label} mensal</th><th>Média semanal</th><th>Δ Mês − Média</th><th>Ação</th></tr></thead>
-                <tbody>${supervisors.map((s, i) => `<tr data-row="${i}" class="${s.chartVisible === false ? 'row-hidden' : ''} ${isInactive(s) ? 'row-status' : ''}">
-                    ${['bp', 'name', 'sag', 'local'].map(f => `<td>${cellInput(s[f], f, i, 'supervisor', f === 'name' ? 'name-input' : '')}</td>`).join('')}
-                    <td>${statusSelect(s.status, i, 'supervisor')}</td>
-                    <td>${cellInput(s.obs, 'obs', i, 'supervisor', 'obs-input')}</td>
+                <tbody>${supervisors
+                  .map(
+                    (
+                      s,
+                      i,
+                    ) => `<tr data-row="${i}" class="${s.chartVisible === false ? "row-hidden" : ""} ${isInactive(s) ? "row-status" : ""}">
+                    ${["bp", "name", "sag", "local"].map((f) => `<td>${cellInput(s[f], f, i, "supervisor", f === "name" ? "name-input" : "")}</td>`).join("")}
+                    <td>${statusSelect(s.status, i, "supervisor")}</td>
+                    <td>${cellInput(s.obs, "obs", i, "supervisor", "obs-input")}</td>
                     <td>${supToggleBtn(s, i)}</td>
-                    ${[...WEEKS, 'month'].map(f => `<td>${cellInput(s[k][f], f, i, 'supervisor', '', k)}</td>`).join('')}
+                    ${[...WEEKS, "month"].map((f) => `<td>${cellInput(s[k][f], f, i, "supervisor", "", k)}</td>`).join("")}
                     ${calcCells(s, k)}
                     <td><button class="btn btn-sm btn-outline-danger delete" type="button" onclick="removeSupervisor(${i})">Excluir</button></td>
-                </tr>`).join('')}</tbody>`;
-        }
+                </tr>`,
+                  )
+                  .join("")}</tbody>`;
+      }
 
-        function renderSup() {
-            Object.keys(IND).forEach(renderSupTable);
-        }
+      function renderSup() {
+        Object.keys(IND).forEach(renderSupTable);
+      }
 
-        function updateRowCalc(k, i) {
-            const row = document.querySelector(`#supTable_${k} tr[data-row="${i}"]`);
-            if (!row) return;
-            const c = calcRow(supervisors[i], k);
-            const avgCell = row.querySelector('[data-calc="avg"]');
-            const deltaCell = row.querySelector('[data-calc="delta"]');
-            avgCell.textContent = fmt(c.avg);
-            deltaCell.textContent = (c.delta > 0 ? '+' : '') + fmt(c.delta);
-            deltaCell.className = 'calc ' + c.cls;
-        }
+      function updateRowCalc(k, i) {
+        const row = document.querySelector(
+          `#supTable_${k} tr[data-row="${i}"]`,
+        );
+        if (!row) return;
+        const c = calcRow(supervisors[i], k);
+        const avgCell = row.querySelector('[data-calc="avg"]');
+        const deltaCell = row.querySelector('[data-calc="delta"]');
+        avgCell.textContent = fmt(c.avg);
+        deltaCell.textContent = (c.delta > 0 ? "+" : "") + fmt(c.delta);
+        deltaCell.className = "calc " + c.cls;
+      }
 
-        /* ===== Edição ===== */
-        function editCell(element) {
-            const index = Number(element.dataset.i);
-            const field = element.dataset.field;
-            const kind = element.dataset.kind;
-            const value = element.type === 'number' ? (element.value === '' ? 0 : Number(element.value)) : element.value;
+      /* ===== Edição ===== */
+      function editCell(element) {
+        const index = Number(element.dataset.i);
+        const field = element.dataset.field;
+        const kind = element.dataset.kind;
+        const value =
+          element.type === "number"
+            ? element.value === ""
+              ? 0
+              : Number(element.value)
+            : element.value;
 
-            if (kind === 'agent') {
-                agents[index][field] = value;
-                saveData();
-                if (field === 'status') renderAgents();
-                updateAgentChart();
-            } else if (element.dataset.ind) {
-                const k = element.dataset.ind;
-                supervisors[index][k][field] = value;
-                saveData();
-                updateRowCalc(k, index);
-                updateSupChart(k);
-            } else {
-                // Campos de identificação (nome, status, observação...) são compartilhados entre as tabelas
-                supervisors[index][field] = value;
-                saveData();
-                document.querySelectorAll(`[data-kind="supervisor"][data-i="${index}"][data-field="${field}"]`).forEach(el => {
-                    if (el !== element) el.value = value;
-                });
-                if (field === 'status') renderSup();
-                Object.keys(IND).forEach(updateSupChart);
-            }
-            showToast('Alterações salvas');
-        }
-
-        function setAgentChartVisibility(element) {
-            const index = Number(element.closest('tr').querySelector('[data-kind="agent"]').dataset.i);
-            agents[index].chartVisible = element.checked;
-            saveData();
-            updateAgentChart();
-        }
-
-        function addAgent() {
-            agents.push({ name: 'Novo agente', status: 'ativo', obs: '', nps1: 0, nps2: 0, fcr1: 0, fcr2: 0, tmo1: 0, tmo2: 0, qa1: 0, qa2: 0 });
-            saveData();
-            renderAgents();
-            updateAgentChart();
-            showToast('Agente adicionado');
-        }
-
-        function removeAgent(index) {
-            agents.splice(index, 1);
-            saveData();
-            renderAgents();
-            updateAgentChart();
-            showToast('Agente removido');
-        }
-
-        function addSupervisor() {
-            supervisors.push({ bp: '', name: 'Novo supervisor', sag: '', local: '', status: 'ativo', obs: '', nps: emptyInd(), fcr: emptyInd(), tmo: emptyInd(), qa: emptyInd() });
-            saveData();
-            renderSup();
-            updateAllSupCharts();
-            showToast('Supervisor adicionado em todas as tabelas');
-        }
-
-        function removeSupervisor(index) {
-            supervisors.splice(index, 1);
-            saveData();
-            renderSup();
-            updateAllSupCharts();
-            showToast('Supervisor removido de todas as tabelas');
-        }
-
-        /* ===== Gráficos ===== */
-        function updateAgentChart() {
-            const metric = document.getElementById('agentMetric').value;
-            const visibleAgents = agents.filter(agent => agent.chartVisible !== false);
-            const labels = visibleAgents.map(nameWithStatus);
-            const values1 = visibleAgents.map(agent => Number(agent[metric + '1']) || 0);
-            const values2 = visibleAgents.map(agent => Number(agent[metric + '2']) || 0);
-            const labelMap = { nps: 'NPS', fcr: 'FCR (%)', tmo: 'TMO (s)', qa: 'QA (%)' };
-            const context = document.getElementById('agentChartCanvas').getContext('2d');
-            if (agentChartInstance) agentChartInstance.destroy();
-
-            agentChartInstance = new Chart(context, {
-                type: 'bar',
-                plugins: [valueLabels],
-                data: {
-                    labels,
-                    datasets: [
-                        { label: '1ª semana — ' + labelMap[metric], data: values1, backgroundColor: visibleAgents.map(a => colorFor(a, 1, '#00205b')), legendColor: '#00205b', borderRadius: 4 },
-                        { label: '2ª semana — ' + labelMap[metric], data: values2, backgroundColor: visibleAgents.map(a => colorFor(a, 3, '#e31837')), legendColor: '#e31837', borderRadius: 4 }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: stdLegend(),
-                        title: { display: true, text: `${labelMap[metric]} por agente — 1ª × 2ª semana` }
-                    },
-                    scales: { x: { ticks: { color: statusTickColor(visibleAgents) } }, y: { beginAtZero: true, grace: '10%', title: { display: true, text: labelMap[metric] } } }
-                }
+        if (kind === "agent") {
+          agents[index][field] = value;
+          saveData();
+          if (field === "status") renderAgents();
+          updateAgentChart();
+        } else if (element.dataset.ind) {
+          const k = element.dataset.ind;
+          supervisors[index][k][field] = value;
+          saveData();
+          updateRowCalc(k, index);
+          updateSupChart(k);
+        } else {
+          // Campos de identificação (nome, status, observação...) são compartilhados entre as tabelas
+          supervisors[index][field] = value;
+          saveData();
+          document
+            .querySelectorAll(
+              `[data-kind="supervisor"][data-i="${index}"][data-field="${field}"]`,
+            )
+            .forEach((el) => {
+              if (el !== element) el.value = value;
             });
+          if (field === "status") renderSup();
+          Object.keys(IND).forEach(updateSupChart);
         }
+        showToast("Alterações salvas");
+      }
 
-        function updateSupChart(k) {
-            const canvas = document.getElementById('supChart_' + k);
-            if (!canvas) return;
-            if (supCharts[k]) supCharts[k].destroy();
+      function setAgentChartVisibility(element) {
+        const index = Number(
+          element.closest("tr").querySelector('[data-kind="agent"]').dataset.i,
+        );
+        agents[index].chartVisible = element.checked;
+        saveData();
+        updateAgentChart();
+      }
 
-            const shown = supervisors.filter(s => s.chartVisible !== false);
-            const labels = shown.map(nameWithStatus);
-            const datasets = [
-                ...WEEKS.map((w, i) => ({
-                    type: 'bar',
-                    label: `${i + 1}ª semana`,
-                    data: shown.map(s => Number(s[k][w]) || 0),
-                    backgroundColor: shown.map(s => colorFor(s, i, COLORS[i])),
-                    legendColor: COLORS[i],
-                    borderRadius: 4,
-                    vl: { rotate: true, size: 12 }
-                })),
-                {
-                    type: 'line',
-                    label: `${IND[k].label} mensal`,
-                    data: shown.map(s => Number(s[k].month) || 0),
-                    borderColor: COLORS[4],
-                    backgroundColor: COLORS[4],
-                    pointBackgroundColor: shown.map(s => colorFor(s, 2, COLORS[4])),
-                    pointBorderColor: shown.map(s => colorFor(s, 3, COLORS[4])),
-                    borderWidth: 2,
-                    borderDash: [6, 4],
-                    pointRadius: 5,
-                    pointStyle: 'rectRot',
-                    tension: 0,
-                    vl: { box: true, size: 12 }
-                }
-            ];
+      function addAgent() {
+        agents.push({
+          name: "Novo agente",
+          status: "ativo",
+          obs: "",
+          nps1: 0,
+          nps2: 0,
+          fcr1: 0,
+          fcr2: 0,
+          tmo1: 0,
+          tmo2: 0,
+          qa1: 0,
+          qa2: 0,
+        });
+        saveData();
+        renderAgents();
+        updateAgentChart();
+        showToast("Agente adicionado");
+      }
 
-            // Largura proporcional ao número de supervisores (rolagem lateral se necessário)
-            canvas.parentElement.style.minWidth = Math.max(700, shown.length * 170) + 'px';
+      function removeAgent(index) {
+        agents.splice(index, 1);
+        saveData();
+        renderAgents();
+        updateAgentChart();
+        showToast("Agente removido");
+      }
 
-            supCharts[k] = new Chart(canvas.getContext('2d'), {
-                plugins: [valueLabels],
-                data: { labels, datasets },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        legend: stdLegend(),
-                        title: { display: true, text: `${IND[k].label} — semanas × resultado mensal` }
-                    },
-                    scales: { x: { ticks: { color: statusTickColor(shown) } }, y: { beginAtZero: true, grace: '12%', title: { display: true, text: IND[k].label } } }
-                }
-            });
-        }
+      function addSupervisor() {
+        supervisors.push({
+          bp: "",
+          name: "Novo supervisor",
+          sag: "",
+          local: "",
+          status: "ativo",
+          obs: "",
+          nps: emptyInd(),
+          fcr: emptyInd(),
+          tmo: emptyInd(),
+          qa: emptyInd(),
+        });
+        saveData();
+        renderSup();
+        updateAllSupCharts();
+        showToast("Supervisor adicionado em todas as tabelas");
+      }
 
-        function updateAllSupCharts() {
-            Object.keys(IND).forEach(updateSupChart);
-        }
+      function removeSupervisor(index) {
+        supervisors.splice(index, 1);
+        saveData();
+        renderSup();
+        updateAllSupCharts();
+        showToast("Supervisor removido de todas as tabelas");
+      }
 
-        /* ===== Exportação CSV ===== */
-        function exportCSV(type) {
-            let rows, header;
-            if (type === 'agents') {
-                const keys = ['name', 'status', 'obs', 'nps1', 'fcr1', 'tmo1', 'qa1', 'nps2', 'fcr2', 'tmo2', 'qa2'];
-                header = keys;
-                rows = agents.map(a => keys.map(key => key === 'status' ? (STATUS[a.status] || 'Ativo') : a[key]));
-            } else {
-                const k = type.replace('sup-', '');
-                header = ['bp', 'name', 'sag', 'local', 'status', 'obs', 'w1', 'w2', 'w3', 'w4', 'month', 'media_semanal', 'delta_mes_media'];
-                rows = supervisors.map(s => {
-                    const c = calcRow(s, k);
-                    return [s.bp, s.name, s.sag, s.local, STATUS[s.status] || 'Ativo', s.obs, s[k].w1, s[k].w2, s[k].w3, s[k].w4, s[k].month, c.avg.toFixed(1), c.delta.toFixed(1)];
-                });
-            }
-            const csv = [header.join(';'), ...rows.map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'))].join('\n');
-            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = type.replace('-', '_') + '_qualidade.csv';
-            link.click();
-            URL.revokeObjectURL(link.href);
-            showToast('CSV exportado com sucesso');
-        }
-
-        /* ===== Importação CSV (mesmo formato da exportação) ===== */
-
-        // Abre o seletor de arquivo e entrega o texto lido ao callback
-        function pickFile(accept, onText) {
-            const input = document.createElement('input');
-            input.type = 'file';
-            input.accept = accept;
-            input.onchange = () => {
-                const file = input.files && input.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = () => onText(String(reader.result || ''), file);
-                reader.onerror = () => showToast('Não foi possível ler o arquivo');
-                reader.readAsText(file, 'UTF-8');
-            };
-            input.click();
-        }
-
-        // Leitor de CSV: aceita ; ou , como separador, aspas duplas e BOM
-        function parseCSV(text) {
-            text = text.replace(/^\ufeff/, '');
-            const firstLine = text.split(/\r?\n/)[0] || '';
-            const delim = (firstLine.match(/;/g) || []).length >= (firstLine.match(/,/g) || []).length ? ';' : ',';
-            const rows = [];
-            let row = [], cell = '', inQuotes = false;
-            for (let i = 0; i < text.length; i++) {
-                const ch = text[i];
-                if (inQuotes) {
-                    if (ch === '"') {
-                        if (text[i + 1] === '"') { cell += '"'; i++; } else { inQuotes = false; }
-                    } else { cell += ch; }
-                } else if (ch === '"') {
-                    inQuotes = true;
-                } else if (ch === delim) {
-                    row.push(cell); cell = '';
-                } else if (ch === '\n' || ch === '\r') {
-                    if (ch === '\r' && text[i + 1] === '\n') i++;
-                    row.push(cell); cell = '';
-                    rows.push(row); row = [];
-                } else {
-                    cell += ch;
-                }
-            }
-            if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-            return rows.filter(r => r.some(c => String(c).trim() !== ''));
-        }
-
-        function toNum(v) {
-            const n = Number(String(v ?? '').trim().replace(',', '.'));
-            return isNaN(n) ? 0 : n;
-        }
-
-        // Aceita o texto exportado ("Pediu demissão") ou a chave interna ("demissao")
-        function statusKey(v) {
-            const t = String(v ?? '').trim().toLowerCase();
-            const found = Object.entries(STATUS).find(([k, l]) => k === t || l.toLowerCase() === t);
-            return found ? found[0] : 'ativo';
-        }
-
-        function importCSV(type) {
-            pickFile('.csv,text/csv', text => {
-                const rows = parseCSV(text);
-                if (rows.length < 2) { showToast('Arquivo vazio ou sem dados'); return; }
-                const header = rows[0].map(h => h.trim().toLowerCase());
-                const col = name => header.indexOf(name);
-                if (col('name') < 0) { showToast('CSV inválido: coluna "name" não encontrada'); return; }
-                const get = (r, name) => (col(name) >= 0 ? r[col(name)] : undefined);
-                let added = 0, updated = 0;
-
-                if (type === 'agents') {
-                    const numKeys = ['nps1', 'fcr1', 'tmo1', 'qa1', 'nps2', 'fcr2', 'tmo2', 'qa2'];
-                    rows.slice(1).forEach(r => {
-                        const name = String(get(r, 'name') ?? '').trim();
-                        if (!name) return;
-                        let agent = agents.find(a => String(a.name).trim().toLowerCase() === name.toLowerCase());
-                        if (agent) { updated++; } else {
-                            agent = { name, status: 'ativo', obs: '', nps1: 0, nps2: 0, fcr1: 0, fcr2: 0, tmo1: 0, tmo2: 0, qa1: 0, qa2: 0 };
-                            agents.push(agent); added++;
-                        }
-                        if (col('status') >= 0) agent.status = statusKey(get(r, 'status'));
-                        if (col('obs') >= 0) agent.obs = String(get(r, 'obs') ?? '');
-                        numKeys.forEach(key => { if (col(key) >= 0) agent[key] = toNum(get(r, key)); });
-                    });
-                    saveData();
-                    renderAgents();
-                    updateAgentChart();
-                } else {
-                    const k = type.replace('sup-', '');
-                    rows.slice(1).forEach(r => {
-                        const name = String(get(r, 'name') ?? '').trim();
-                        const bp = String(get(r, 'bp') ?? '').trim();
-                        if (!name && !bp) return;
-                        // Procura primeiro pelo BP; sem BP, pelo nome
-                        let s = supervisors.find(x => (bp && String(x.bp).trim() === bp) || (!bp && String(x.name).trim().toLowerCase() === name.toLowerCase()));
-                        if (s) { updated++; } else {
-                            s = { bp, name, sag: '', local: '', status: 'ativo', obs: '', chartVisible: true, nps: emptyInd(), fcr: emptyInd(), tmo: emptyInd(), qa: emptyInd() };
-                            supervisors.push(s); added++;
-                        }
-                        ['bp', 'name', 'sag', 'local', 'obs'].forEach(f => { if (col(f) >= 0) s[f] = String(get(r, f) ?? '').trim(); });
-                        if (col('status') >= 0) s.status = statusKey(get(r, 'status'));
-                        [...WEEKS, 'month'].forEach(f => { if (col(f) >= 0) s[k][f] = toNum(get(r, f)); });
-                    });
-                    saveData();
-                    renderSup();
-                    updateAllSupCharts();
-                }
-                showToast(`Importação concluída: ${updated} atualizado(s), ${added} novo(s)`);
-            });
-        }
-
-        /* ===== Exportar tudo / Importar tudo (um único arquivo JSON) ===== */
-        function exportAll() {
-            const data = {
-                app: 'painel-qualidade-latam',
-                version: 1,
-                exportedAt: new Date().toISOString(),
-                month: document.getElementById('month').value,
-                agents,
-                supervisors
-            };
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = 'painel_qualidade_completo.json';
-            link.click();
-            URL.revokeObjectURL(link.href);
-            showToast('Todos os dados foram exportados');
-        }
-
-        function importAll() {
-            pickFile('.json,application/json', text => {
-                let data;
-                try { data = JSON.parse(text); } catch (error) { showToast('Arquivo inválido (JSON)'); return; }
-                if (!data || !Array.isArray(data.agents) || !Array.isArray(data.supervisors)) {
-                    showToast('Arquivo não corresponde ao painel de qualidade');
-                    return;
-                }
-                if (!confirm('Importar tudo vai substituir os dados atuais de agentes e supervisores. Deseja continuar?')) return;
-                agents = data.agents.map(a => ({
-                    name: '', status: 'ativo', obs: '', nps1: 0, nps2: 0, fcr1: 0, fcr2: 0, tmo1: 0, tmo2: 0, qa1: 0, qa2: 0, ...a
-                }));
-                supervisors = normalizeSup(data.supervisors);
-                if (data.month) document.getElementById('month').value = data.month;
-                saveData();
-                refreshAll();
-                showToast('Todos os dados foram importados');
-            });
-        }
-
-        function refreshAll() {
-            renderAgents();
-            renderSup();
-            updateAgentChart();
-            updateAllSupCharts();
-        }
-
-        function resetData() {
-            agents = structuredClone(defaultAgents);
-            supervisors = buildDefaultSup();
-            saveData();
-            refreshAll();
-            showToast('Dados restaurados');
-        }
-
-        function clearData() {
-            agents = [];
-            supervisors = [];
-            saveData();
-            refreshAll();
-            showToast('Dados limpos');
-        }
-
-        loadData();
-        document.getElementById('agentStatusLegend').innerHTML = statusLegend();
-        buildSupSections();
-        refreshAll();
-
-        // Expõe o estado para sincronizar com o Supabase (por usuário)
-        window.__qaState = {
-            getData: () => ({
-                month: document.getElementById('month').value,
-                agents,
-                supervisors
-            }),
-            setData: (data) => {
-                if (data && Array.isArray(data.agents)) agents = data.agents.map(a => ({ qa1: 0, qa2: 0, status: 'ativo', obs: '', ...a }));
-                if (data && Array.isArray(data.supervisors)) supervisors = normalizeSup(data.supervisors);
-                if (data && data.month) document.getElementById('month').value = data.month;
-                refreshAll();
-            }
+      /* ===== Gráficos ===== */
+      function updateAgentChart() {
+        const metric = document.getElementById("agentMetric").value;
+        const visibleAgents = agents.filter(
+          (agent) => agent.chartVisible !== false,
+        );
+        const labels = visibleAgents.map(nameWithStatus);
+        const values1 = visibleAgents.map(
+          (agent) => Number(agent[metric + "1"]) || 0,
+        );
+        const values2 = visibleAgents.map(
+          (agent) => Number(agent[metric + "2"]) || 0,
+        );
+        const labelMap = {
+          nps: "NPS",
+          fcr: "FCR (%)",
+          tmo: "TMO (s)",
+          qa: "QA (%)",
         };
+        const context = document
+          .getElementById("agentChartCanvas")
+          .getContext("2d");
+        if (agentChartInstance) agentChartInstance.destroy();
+
+        agentChartInstance = new Chart(context, {
+          type: "bar",
+          plugins: [valueLabels],
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "1ª semana — " + labelMap[metric],
+                data: values1,
+                backgroundColor: visibleAgents.map((a) =>
+                  colorFor(a, 1, "#00205b"),
+                ),
+                legendColor: "#00205b",
+                borderRadius: 4,
+              },
+              {
+                label: "2ª semana — " + labelMap[metric],
+                data: values2,
+                backgroundColor: visibleAgents.map((a) =>
+                  colorFor(a, 3, "#e31837"),
+                ),
+                legendColor: "#e31837",
+                borderRadius: 4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: stdLegend(),
+              title: {
+                display: true,
+                text: `${labelMap[metric]} por agente — 1ª × 2ª semana`,
+              },
+            },
+            scales: {
+              x: { ticks: { color: statusTickColor(visibleAgents) } },
+              y: {
+                beginAtZero: true,
+                grace: "10%",
+                title: { display: true, text: labelMap[metric] },
+              },
+            },
+          },
+        });
+      }
+
+      function updateSupChart(k) {
+        const canvas = document.getElementById("supChart_" + k);
+        if (!canvas) return;
+        if (supCharts[k]) supCharts[k].destroy();
+
+        const shown = supervisors.filter((s) => s.chartVisible !== false);
+        const labels = shown.map(nameWithStatus);
+        const datasets = [
+          ...WEEKS.map((w, i) => ({
+            type: "bar",
+            label: `${i + 1}ª semana`,
+            data: shown.map((s) => Number(s[k][w]) || 0),
+            backgroundColor: shown.map((s) => colorFor(s, i, COLORS[i])),
+            legendColor: COLORS[i],
+            borderRadius: 4,
+            vl: { rotate: true, size: 12 },
+          })),
+          {
+            type: "line",
+            label: `${IND[k].label} mensal`,
+            data: shown.map((s) => Number(s[k].month) || 0),
+            borderColor: COLORS[4],
+            backgroundColor: COLORS[4],
+            pointBackgroundColor: shown.map((s) => colorFor(s, 2, COLORS[4])),
+            pointBorderColor: shown.map((s) => colorFor(s, 3, COLORS[4])),
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 5,
+            pointStyle: "rectRot",
+            tension: 0,
+            vl: { box: true, size: 12 },
+          },
+        ];
+
+        // Largura proporcional ao número de supervisores (rolagem lateral se necessário)
+        canvas.parentElement.style.minWidth =
+          Math.max(700, shown.length * 170) + "px";
+
+        supCharts[k] = new Chart(canvas.getContext("2d"), {
+          plugins: [valueLabels],
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: stdLegend(),
+              title: {
+                display: true,
+                text: `${IND[k].label} — semanas × resultado mensal`,
+              },
+            },
+            scales: {
+              x: { ticks: { color: statusTickColor(shown) } },
+              y: {
+                beginAtZero: true,
+                grace: "12%",
+                title: { display: true, text: IND[k].label },
+              },
+            },
+          },
+        });
+      }
+
+      function updateAllSupCharts() {
+        Object.keys(IND).forEach(updateSupChart);
+      }
+
+      /* ===== Exportação CSV ===== */
+      function exportCSV(type) {
+        let rows, header;
+        if (type === "agents") {
+          const keys = [
+            "name",
+            "status",
+            "obs",
+            "nps1",
+            "fcr1",
+            "tmo1",
+            "qa1",
+            "nps2",
+            "fcr2",
+            "tmo2",
+            "qa2",
+          ];
+          header = keys;
+          rows = agents.map((a) =>
+            keys.map((key) =>
+              key === "status" ? STATUS[a.status] || "Ativo" : a[key],
+            ),
+          );
+        } else {
+          const k = type.replace("sup-", "");
+          header = [
+            "bp",
+            "name",
+            "sag",
+            "local",
+            "status",
+            "obs",
+            "w1",
+            "w2",
+            "w3",
+            "w4",
+            "month",
+            "media_semanal",
+            "delta_mes_media",
+          ];
+          rows = supervisors.map((s) => {
+            const c = calcRow(s, k);
+            return [
+              s.bp,
+              s.name,
+              s.sag,
+              s.local,
+              STATUS[s.status] || "Ativo",
+              s.obs,
+              s[k].w1,
+              s[k].w2,
+              s[k].w3,
+              s[k].w4,
+              s[k].month,
+              c.avg.toFixed(1),
+              c.delta.toFixed(1),
+            ];
+          });
+        }
+        const csv = [
+          header.join(";"),
+          ...rows.map((row) =>
+            row
+              .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
+              .join(";"),
+          ),
+        ].join("\n");
+        const blob = new Blob(["\ufeff" + csv], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = type.replace("-", "_") + "_qualidade.csv";
+        link.click();
+        URL.revokeObjectURL(link.href);
+        showToast("CSV exportado com sucesso");
+      }
+
+      /* ===== Importação CSV (mesmo formato da exportação) ===== */
+
+      // Abre o seletor de arquivo e entrega o texto lido ao callback
+      function pickFile(accept, onText) {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = accept;
+        input.onchange = () => {
+          const file = input.files && input.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => onText(String(reader.result || ""), file);
+          reader.onerror = () => showToast("Não foi possível ler o arquivo");
+          reader.readAsText(file, "UTF-8");
+        };
+        input.click();
+      }
+
+      // Leitor de CSV: aceita ; ou , como separador, aspas duplas e BOM
+      function parseCSV(text) {
+        text = text.replace(/^\ufeff/, "");
+        const firstLine = text.split(/\r?\n/)[0] || "";
+        const delim =
+          (firstLine.match(/;/g) || []).length >=
+          (firstLine.match(/,/g) || []).length
+            ? ";"
+            : ",";
+        const rows = [];
+        let row = [],
+          cell = "",
+          inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (text[i + 1] === '"') {
+                cell += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              cell += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delim) {
+            row.push(cell);
+            cell = "";
+          } else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && text[i + 1] === "\n") i++;
+            row.push(cell);
+            cell = "";
+            rows.push(row);
+            row = [];
+          } else {
+            cell += ch;
+          }
+        }
+        if (cell !== "" || row.length) {
+          row.push(cell);
+          rows.push(row);
+        }
+        return rows.filter((r) => r.some((c) => String(c).trim() !== ""));
+      }
+
+      function toNum(v) {
+        const n = Number(
+          String(v ?? "")
+            .trim()
+            .replace(",", "."),
+        );
+        return isNaN(n) ? 0 : n;
+      }
+
+      // Aceita o texto exportado ("Pediu demissão") ou a chave interna ("demissao")
+      function statusKey(v) {
+        const t = String(v ?? "")
+          .trim()
+          .toLowerCase();
+        const found = Object.entries(STATUS).find(
+          ([k, l]) => k === t || l.toLowerCase() === t,
+        );
+        return found ? found[0] : "ativo";
+      }
+
+      function importCSV(type) {
+        pickFile(".csv,text/csv", (text) => {
+          const rows = parseCSV(text);
+          if (rows.length < 2) {
+            showToast("Arquivo vazio ou sem dados");
+            return;
+          }
+          const header = rows[0].map((h) => h.trim().toLowerCase());
+          const col = (name) => header.indexOf(name);
+          if (col("name") < 0) {
+            showToast('CSV inválido: coluna "name" não encontrada');
+            return;
+          }
+          const get = (r, name) => (col(name) >= 0 ? r[col(name)] : undefined);
+          let added = 0,
+            updated = 0;
+
+          if (type === "agents") {
+            const numKeys = [
+              "nps1",
+              "fcr1",
+              "tmo1",
+              "qa1",
+              "nps2",
+              "fcr2",
+              "tmo2",
+              "qa2",
+            ];
+            rows.slice(1).forEach((r) => {
+              const name = String(get(r, "name") ?? "").trim();
+              if (!name) return;
+              let agent = agents.find(
+                (a) =>
+                  String(a.name).trim().toLowerCase() === name.toLowerCase(),
+              );
+              if (agent) {
+                updated++;
+              } else {
+                agent = {
+                  name,
+                  status: "ativo",
+                  obs: "",
+                  nps1: 0,
+                  nps2: 0,
+                  fcr1: 0,
+                  fcr2: 0,
+                  tmo1: 0,
+                  tmo2: 0,
+                  qa1: 0,
+                  qa2: 0,
+                };
+                agents.push(agent);
+                added++;
+              }
+              if (col("status") >= 0)
+                agent.status = statusKey(get(r, "status"));
+              if (col("obs") >= 0) agent.obs = String(get(r, "obs") ?? "");
+              numKeys.forEach((key) => {
+                if (col(key) >= 0) agent[key] = toNum(get(r, key));
+              });
+            });
+            saveData();
+            renderAgents();
+            updateAgentChart();
+          } else {
+            const k = type.replace("sup-", "");
+            rows.slice(1).forEach((r) => {
+              const name = String(get(r, "name") ?? "").trim();
+              const bp = String(get(r, "bp") ?? "").trim();
+              if (!name && !bp) return;
+              // Procura primeiro pelo BP; sem BP, pelo nome
+              let s = supervisors.find(
+                (x) =>
+                  (bp && String(x.bp).trim() === bp) ||
+                  (!bp &&
+                    String(x.name).trim().toLowerCase() === name.toLowerCase()),
+              );
+              if (s) {
+                updated++;
+              } else {
+                s = {
+                  bp,
+                  name,
+                  sag: "",
+                  local: "",
+                  status: "ativo",
+                  obs: "",
+                  chartVisible: true,
+                  nps: emptyInd(),
+                  fcr: emptyInd(),
+                  tmo: emptyInd(),
+                  qa: emptyInd(),
+                };
+                supervisors.push(s);
+                added++;
+              }
+              ["bp", "name", "sag", "local", "obs"].forEach((f) => {
+                if (col(f) >= 0) s[f] = String(get(r, f) ?? "").trim();
+              });
+              if (col("status") >= 0) s.status = statusKey(get(r, "status"));
+              [...WEEKS, "month"].forEach((f) => {
+                if (col(f) >= 0) s[k][f] = toNum(get(r, f));
+              });
+            });
+            saveData();
+            renderSup();
+            updateAllSupCharts();
+          }
+          showToast(
+            `Importação concluída: ${updated} atualizado(s), ${added} novo(s)`,
+          );
+        });
+      }
+
+      /* ===== Exportar tudo / Importar tudo (um único arquivo JSON) ===== */
+      function exportAll() {
+        const data = {
+          app: "painel-qualidade-latam",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          month: document.getElementById("month").value,
+          agents,
+          supervisors,
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], {
+          type: "application/json;charset=utf-8;",
+        });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "painel_qualidade_completo.json";
+        link.click();
+        URL.revokeObjectURL(link.href);
+        showToast("Todos os dados foram exportados");
+      }
+
+      function importAll() {
+        pickFile(".json,application/json", (text) => {
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch (error) {
+            showToast("Arquivo inválido (JSON)");
+            return;
+          }
+          if (
+            !data ||
+            !Array.isArray(data.agents) ||
+            !Array.isArray(data.supervisors)
+          ) {
+            showToast("Arquivo não corresponde ao painel de qualidade");
+            return;
+          }
+          if (
+            !confirm(
+              "Importar tudo vai substituir os dados atuais de agentes e supervisores. Deseja continuar?",
+            )
+          )
+            return;
+          agents = data.agents.map((a) => ({
+            name: "",
+            status: "ativo",
+            obs: "",
+            nps1: 0,
+            nps2: 0,
+            fcr1: 0,
+            fcr2: 0,
+            tmo1: 0,
+            tmo2: 0,
+            qa1: 0,
+            qa2: 0,
+            ...a,
+          }));
+          supervisors = normalizeSup(data.supervisors);
+          if (data.month) document.getElementById("month").value = data.month;
+          saveData();
+          refreshAll();
+          showToast("Todos os dados foram importados");
+        });
+      }
+
+      function refreshAll() {
+        renderAgents();
+        renderSup();
+        updateAgentChart();
+        updateAllSupCharts();
+      }
+
+      function resetData() {
+        agents = structuredClone(defaultAgents);
+        supervisors = buildDefaultSup();
+        saveData();
+        refreshAll();
+        showToast("Dados restaurados");
+      }
+
+      function clearData() {
+        agents = [];
+        supervisors = [];
+        saveData();
+        refreshAll();
+        showToast("Dados limpos");
+      }
+
+      loadData();
+      document.getElementById("agentStatusLegend").innerHTML = statusLegend();
+      buildSupSections();
+      refreshAll();
+
+      // Expõe o estado para sincronizar com o Supabase (por usuário)
+      window.__qaState = {
+        getData: () => ({
+          month: document.getElementById("month").value,
+          agents,
+          supervisors,
+        }),
+        setData: (data) => {
+          if (data && Array.isArray(data.agents))
+            agents = data.agents.map((a) => ({
+              qa1: 0,
+              qa2: 0,
+              status: "ativo",
+              obs: "",
+              ...a,
+            }));
+          if (data && Array.isArray(data.supervisors))
+            supervisors = normalizeSup(data.supervisors);
+          if (data && data.month)
+            document.getElementById("month").value = data.month;
+          refreshAll();
+        },
+      };
     </script>
     <script src="menu.js"></script>
     <script type="module" src="config.js"></script>
@@ -916,42 +1674,65 @@
     <script type="module" src="paineis-service.js"></script>
 
     <script type="module">
-        import { getSession, signOut, signInWithGoogle, baseUrl } from './auth.js';
-        import { initAutoSave } from './auto-save.js';
-        import { savePainelQualidade, loadPainelQualidade } from './paineis-service.js';
+      import {
+        getSession,
+        signOut,
+        signInWithGoogle,
+        baseUrl,
+      } from "./auth.js";
+      import { initAutoSave } from "./auto-save.js";
+      import {
+        savePainelQualidade,
+        loadPainelQualidade,
+      } from "./paineis-service.js";
 
-        // Sanitiza o parâmetro ?redirect= para evitar open redirect / XSS.
-        // Permite apenas o nome de uma página .html interna (ex: radar.html).
-        function sanitizeRedirect(redirect) {
-            if (!redirect) return '';
-            const r = String(redirect).trim();
-            // Bloqueia protocolos perigosos e URLs absolutas/externas
-            if (/^javascript:/i.test(r) || /^data:/i.test(r) || /^vbscript:/i.test(r)) return '';
-            if (/^(https?:)?\/\//i.test(r)) return '';
-            if (r.includes('\\')) return '';
-            // Permite apenas nomes simples de arquivo .html
-            if (!/^[a-zA-Z0-9_-]+\.html$/i.test(r)) return '';
-            return r;
-        }
+      // Sanitiza o parâmetro ?redirect= para evitar open redirect / XSS.
+      // Permite apenas o nome de uma página .html interna (ex: radar.html).
+      function sanitizeRedirect(redirect) {
+        if (!redirect) return "";
+        const r = String(redirect).trim();
+        // Bloqueia protocolos perigosos e URLs absolutas/externas
+        if (
+          /^javascript:/i.test(r) ||
+          /^data:/i.test(r) ||
+          /^vbscript:/i.test(r)
+        )
+          return "";
+        if (/^(https?:)?\/\//i.test(r)) return "";
+        if (r.includes("\\")) return "";
+        // Permite apenas nomes simples de arquivo .html
+        if (!/^[a-zA-Z0-9_-]+\.html$/i.test(r)) return "";
+        return r;
+      }
 
-        const user = await getSession();
+      const user = await getSession();
 
-        // Se o usuário logou (inclusive via Google) com e-mail fora dos domínios permitidos, desloga
-        if (user && !(user.email.endsWith('@konecta.com') ||
-                user.email.endsWith('@latam.com') ||
-                user.email.endsWith('@outsourcing-account.com'))) {
-            await signOut();
-        }
+      // Se o usuário logou (inclusive via Google) com e-mail fora dos domínios permitidos, desloga
+      if (
+        user &&
+        !(
+          user.email.endsWith("@konecta.com") ||
+          user.email.endsWith("@latam.com") ||
+          user.email.endsWith("@outsourcing-account.com")
+        )
+      ) {
+        await signOut();
+      }
 
-        if (!user || !(user.email.endsWith('@konecta.com') ||
-                user.email.endsWith('@latam.com') ||
-                user.email.endsWith('@outsourcing-account.com'))) {
-            // Tela de login (apenas Google) — identidade própria da Qualidade
-            document.body.innerHTML = `
+      if (
+        !user ||
+        !(
+          user.email.endsWith("@konecta.com") ||
+          user.email.endsWith("@latam.com") ||
+          user.email.endsWith("@outsourcing-account.com")
+        )
+      ) {
+        // Tela de login (apenas Google) — identidade própria da Qualidade
+        document.body.innerHTML = `
                 <div class="login-page">
                     <div class="login-card">
                         <div class="login-logo">
-                            <span class="logo-badge">IA</span>
+                            <img src="konecta.png" alt="Konecta" class="login-brand">
                             <h1>Qualidade</h1>
                             <p>Painel de Monitoria de Qualidade</p>
                         </div>
@@ -970,22 +1751,26 @@
                 </div>
                 <style>
                     .login-page {
-                        min-height: 100vh; display: flex; align-items: center; justify-content: center;
-                        background: linear-gradient(135deg, #0b2850 0%, #133a68 55%, #e31837 170%);
-                        font-family: 'Inter', Arial, sans-serif; padding: 20px;
+                        min-height: 100vh; display: flex; align-items: center;     justify-content: flex-end;
+                        background: linear-gradient(135deg, rgba(40,0,200,.55), rgba(27,0,135,.55)), url('fundologin.jpeg') center / cover no-repeat, #2800C8;
+                        font-family: 'Inter', Arial, sans-serif; padding: 286px;
                     }
                     .login-card {
-                        background: #fff; border-radius: 16px; padding: 40px 36px;
-                        max-width: 380px; width: 100%; text-align: center;
-                        box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+                  background: #e2e2e2;
+    border-radius: 21px;
+    padding: 40px 36px;
+    max-width: 395px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
                     }
                     .login-logo { margin-bottom: 28px; }
-                    .logo-badge {
-                        display: inline-block; background: #0b2850; color: #fff;
-                        border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 20px;
-                        margin-bottom: 16px; letter-spacing: 1px;
+                    .login-brand {
+                        display: block; width: auto; height: auto;
+                        max-width: 180px; max-height: 90px;
+                        object-fit: contain; margin: 0 auto 18px;
                     }
-                    .login-logo h1 { margin: 0 0 6px; color: #0b2850; font-size: 22px; }
+                    .login-logo h1 { margin: 0 0 6px; color: #2800C8; font-size: 22px; }
                     .login-logo p { margin: 0; color: #667085; font-size: 13px; }
                     .btn-google {
                         width: 100%; padding: 13px; background: #fff; color: #333;
@@ -996,106 +1781,120 @@
                     }
                     .btn-google:hover { background: #f8f9fa; border-color: #c8cdd4; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
                     .login-hint { margin: 22px 0 4px; color: #667085; font-size: 12px; }
-                    .login-domains { margin: 0; color: #0b2850; font-size: 11px; font-weight: 600; }
+                    .login-domains { margin: 0; color: #2800C8; font-size: 11px; font-weight: 600; }
                 </style>
             `;
 
-            document.getElementById('btnGoogleLogin').onclick = async () => {
-                // Preserva o destino original (redirect sanitizado) ao autenticar com Google
-                const params = new URLSearchParams(window.location.search);
-                const redirect = sanitizeRedirect(params.get('redirect')) || 'qualidade.html';
-                await signInWithGoogle(baseUrl() + redirect);
-            };
-        } else {
-            // Usuário autenticado: se veio de outra página via auth-guard, volta para lá (sanitizado)
-            const redirectParam = sanitizeRedirect(new URLSearchParams(window.location.search).get('redirect'));
-            if (redirectParam) {
-                window.location.href = redirectParam;
-            }
-
-            // Usuário autenticado: mostra a aplicação e ativa auto-save
-            // (usa textContent para evitar XSS no e-mail do usuário)
-            const userBar = document.createElement('div');
-            userBar.style.cssText = 'background:#0b2850; color:#fff; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; font-family:Arial,sans-serif;';
-
-            const spanLogado = document.createElement('span');
-            spanLogado.textContent = '👤 Logado como: ';
-            const strongEmail = document.createElement('strong');
-            strongEmail.textContent = user.email;
-            spanLogado.appendChild(strongEmail);
-
-            const btnLogout = document.createElement('button');
-            btnLogout.id = 'btnLogoutApp';
-            btnLogout.style.cssText = 'background:#e31837; color:#fff; border:none; padding:6px 14px; border-radius:6px; cursor:pointer;';
-            btnLogout.textContent = 'Sair';
-
-            userBar.appendChild(spanLogado);
-            userBar.appendChild(btnLogout);
-            document.body.insertBefore(userBar, document.body.firstChild);
-
-            btnLogout.onclick = async () => {
-                await signOut();
-                location.reload();
-            };
-
-            // ===== Sincronização com Supabase (por usuário) =====
-            let syncTimer = null;
-
-            // Salva no Supabase com debounce (500ms após a última alteração)
-            window.__syncQualidade = () => {
-                if (!window.__qaState) return;
-                clearTimeout(syncTimer);
-                syncTimer = setTimeout(async () => {
-                    try {
-                        const data = window.__qaState.getData();
-                        await savePainelQualidade(user.id, data);
-                        console.log('Painel de qualidade salvo no Supabase para:', user.email);
-                    } catch (e) {
-                        console.error('Erro ao salvar no Supabase:', e);
-                    }
-                }, 500);
-            };
-
-            // Salva no banco IMEDIATAMENTE (usado pelo botão "Salvar no banco")
-            window.__syncQualidadeNow = async () => {
-                if (!window.__qaState) return;
-                const toast = document.getElementById('toast');
-                try {
-                    const data = window.__qaState.getData();
-                    toast.innerText = 'Salvando no banco...';
-                    toast.classList.add('show');
-                    await savePainelQualidade(user.id, data);
-                    toast.innerText = '✅ Salvo no banco de dados';
-                    console.log('Painel salvo no Supabase (manual) para:', user.email);
-                } catch (e) {
-                    console.error('Erro ao salvar no Supabase:', e);
-                    toast.innerText = '❌ Erro ao salvar no banco';
-                    toast.classList.add('show');
-                }
-            };
-
-            // Carrega os dados salvos do Supabase (se existirem)
-            try {
-                const saved = await loadPainelQualidade(user.id);
-                if (saved && window.__qaState && (saved.agents.length || saved.supervisors.length)) {
-                    window.__qaState.setData(saved);
-                    console.log('Painel de qualidade carregado do Supabase para:', user.email);
-                }
-            } catch (e) {
-                console.error('Erro ao carregar painel do Supabase:', e);
-            }
-
-            // Ativa auto-save na tabela de agentes (qualidade)
-            const tableEl = document.getElementById('agentTable');
-            if (tableEl) {
-                initAutoSave(tableEl, {
-                    userId: user.id,
-                    idField: 'data-id'
-                });
-                console.log('Auto-save ativado para o usuário:', user.email);
-            }
+        document.getElementById("btnGoogleLogin").onclick = async () => {
+          // Preserva o destino original (redirect sanitizado) ao autenticar com Google
+          const params = new URLSearchParams(window.location.search);
+          const redirect =
+            sanitizeRedirect(params.get("redirect")) || "qualidade.html";
+          await signInWithGoogle(baseUrl() + redirect);
+        };
+      } else {
+        // Usuário autenticado: se veio de outra página via auth-guard, volta para lá (sanitizado)
+        const redirectParam = sanitizeRedirect(
+          new URLSearchParams(window.location.search).get("redirect"),
+        );
+        if (redirectParam) {
+          window.location.href = redirectParam;
         }
-    </script>
-</body>
 
+        // Usuário autenticado: mostra a aplicação e ativa auto-save
+        // (usa textContent para evitar XSS no e-mail do usuário)
+        const userBar = document.createElement("div");
+        userBar.style.cssText =
+          "background:#2800C8; color:#fff; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; font-family:Arial,sans-serif;";
+
+        const spanLogado = document.createElement("span");
+        spanLogado.textContent = "👤 Logado como: ";
+        const strongEmail = document.createElement("strong");
+        strongEmail.textContent = user.email;
+        spanLogado.appendChild(strongEmail);
+
+        const btnLogout = document.createElement("button");
+        btnLogout.id = "btnLogoutApp";
+        btnLogout.style.cssText =
+          "background:#5b3fd6; color:#fff; border:none; padding:6px 14px; border-radius:6px; cursor:pointer;";
+        btnLogout.textContent = "Sair";
+
+        userBar.appendChild(spanLogado);
+        userBar.appendChild(btnLogout);
+        document.body.insertBefore(userBar, document.body.firstChild);
+
+        btnLogout.onclick = async () => {
+          await signOut();
+          location.reload();
+        };
+
+        // ===== Sincronização com Supabase (por usuário) =====
+        let syncTimer = null;
+
+        // Salva no Supabase com debounce (500ms após a última alteração)
+        window.__syncQualidade = () => {
+          if (!window.__qaState) return;
+          clearTimeout(syncTimer);
+          syncTimer = setTimeout(async () => {
+            try {
+              const data = window.__qaState.getData();
+              await savePainelQualidade(user.id, data);
+              console.log(
+                "Painel de qualidade salvo no Supabase para:",
+                user.email,
+              );
+            } catch (e) {
+              console.error("Erro ao salvar no Supabase:", e);
+            }
+          }, 500);
+        };
+
+        // Salva no banco IMEDIATAMENTE (usado pelo botão "Salvar no banco")
+        window.__syncQualidadeNow = async () => {
+          if (!window.__qaState) return;
+          const toast = document.getElementById("toast");
+          try {
+            const data = window.__qaState.getData();
+            toast.innerText = "Salvando no banco...";
+            toast.classList.add("show");
+            await savePainelQualidade(user.id, data);
+            toast.innerText = "✅ Salvo no banco de dados";
+            console.log("Painel salvo no Supabase (manual) para:", user.email);
+          } catch (e) {
+            console.error("Erro ao salvar no Supabase:", e);
+            toast.innerText = "❌ Erro ao salvar no banco";
+            toast.classList.add("show");
+          }
+        };
+
+        // Carrega os dados salvos do Supabase (se existirem)
+        try {
+          const saved = await loadPainelQualidade(user.id);
+          if (
+            saved &&
+            window.__qaState &&
+            (saved.agents.length || saved.supervisors.length)
+          ) {
+            window.__qaState.setData(saved);
+            console.log(
+              "Painel de qualidade carregado do Supabase para:",
+              user.email,
+            );
+          }
+        } catch (e) {
+          console.error("Erro ao carregar painel do Supabase:", e);
+        }
+
+        // Ativa auto-save na tabela de agentes (qualidade)
+        const tableEl = document.getElementById("agentTable");
+        if (tableEl) {
+          initAutoSave(tableEl, {
+            userId: user.id,
+            idField: "data-id",
+          });
+          console.log("Auto-save ativado para o usuário:", user.email);
+        }
+      }
+    </script>
+  </body>
 </html>

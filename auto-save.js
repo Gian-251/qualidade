@@ -19,7 +19,7 @@ function initToast() {
     toastEl = document.createElement('div');
     toastEl.style.cssText = `
         position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-        background: #123b68; color: white; padding: 8px 16px; border-radius: 6px;
+        background: #2800C8; color: white; padding: 8px 16px; border-radius: 6px;
         font-size: 13px; z-index: 9999; opacity: 0; transition: opacity 0.3s;
         pointer-events: none;
     `;
@@ -29,7 +29,7 @@ function initToast() {
 function showToast(message, type = 'info') {
     initToast();
     toastEl.textContent = message;
-    toastEl.style.background = type === 'success' ? '#146b3a' : type === 'error' ? '#b00000' : '#123b68';
+    toastEl.style.background = type === 'success' ? '#146b3a' : type === 'error' ? '#b00000' : '#2800C8';
     toastEl.style.opacity = 1;
     setTimeout(() => { toastEl.style.opacity = 0; }, 2000);
 }

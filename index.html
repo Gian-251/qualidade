@@ -12,10 +12,10 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="menu.css">
     <style>
-        :root { --navy: #123b68; --blue: #2788a5; --red: #b00000; --xmas-green: #146b3a; --xmas-gold: #d4a017; --xmas-crimson: #9e1b24; --bg: #f3f6fa; --ink: #182330; --line: #d8e0e8 }
+        :root { --navy: #2800C8; --blue: #7c5cff; --red: #b00000; --xmas-green: #146b3a; --xmas-gold: #d4a017; --xmas-crimson: #9e1b24; --bg: #f4f3fa; --ink: #182330; --line: #d8e0e8 }
         * { box-sizing: border-box }
         .app-content { min-width: 0; flex: 1 }
-        .app-navbar { background: #0b2850; border-bottom: 3px solid #e31837; box-shadow: 0 3px 12px #102b4520; position: sticky; top: 0; z-index: 1020 }
+        .app-navbar { background: #2800C8; border-bottom: 3px solid #5b3fd6; box-shadow: 0 3px 12px #102b4520; position: sticky; top: 0; z-index: 1020 }
         .app-navbar .navbar-brand, .app-navbar .nav-link { color: white }
         .app-navbar .nav-link { border-radius: 6px; padding: 9px 13px; transition: background-color .18s ease, color .18s ease }
         .app-navbar .nav-link:hover, .app-navbar .nav-link.active { background: #ffffff1a; color: white }
@@ -25,9 +25,9 @@
         .btn, button { transition: transform .16s ease, filter .16s ease, box-shadow .16s ease }
         .btn:hover, button:hover { transform: translateY(-1px) }
         .btn:active, button:active { transform: translateY(0) }
-        :focus-visible { outline: 3px solid #2788a580; outline-offset: 2px }
+        :focus-visible { outline: 3px solid #7c5cff80; outline-offset: 2px }
         body { margin: 0; background: var(--bg); font: 14px Arial, sans-serif; color: var(--ink) }
-        header { background: linear-gradient(110deg, #143e6d, #2688a5); color: white; padding: 22px 28px }
+        header { background: linear-gradient(110deg, #1b0087, #2800C8); color: white; padding: 22px 28px }
         header h1 { margin: 0 0 6px; font-size: 25px }
         header p { margin: 0; opacity: .9 }
         main { max-width: 1450px; margin: 20px auto; padding: 0 18px; display: grid; grid-template-columns: 390px 1fr; gap: 18px }
@@ -36,14 +36,14 @@
         label { display: block; font-weight: bold; font-size: 12px; margin: 11px 0 5px }
         input, select, textarea { width: 100%; border: 1px solid #cbd5df; border-radius: 6px; padding: 9px; font: 13px Arial; background: white }
         button { border: 0; border-radius: 7px; padding: 10px 13px; font-weight: bold; cursor: pointer }
-        .primary { background: #167fa0; color: white }
-        .secondary { background: #e8eef4; color: #163b5d }
+        .primary { background: #2800C8; color: white }
+        .secondary { background: #ece9fb; color: #1b0087 }
         .btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px }
         #file { padding: 8px; background: #f7f9fb }
         .status { font-size: 12px; color: #526477; margin-top: 8px }
         #results { max-height: 370px; overflow: auto; margin-top: 10px; border: 1px solid var(--line); border-radius: 7px }
         .case { padding: 10px; border-bottom: 1px solid #e8edf2; cursor: pointer; font-size: 12px }
-        .case:hover, .case.active { background: #eaf5fa }
+        .case:hover, .case.active { background: #efeafc }
         .case strong { display: block; font-size: 13px; margin-bottom: 4px }
         small { color: #617386 }
         .formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
@@ -53,7 +53,7 @@
         .rtoolbar { position: sticky; top: 62px; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; background: white; border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; margin-bottom: 10px; box-shadow: 0 2px 8px #102b4515 }
         .tbgroup { display: flex; align-items: center; gap: 4px; padding-right: 8px; margin-right: 4px; border-right: 1px solid var(--line) }
         .tbgroup:last-of-type { border-right: 0 }
-        .tbgroup button { padding: 6px 9px; min-width: 32px; background: #e8eef4; color: #163b5d }
+        .tbgroup button { padding: 6px 9px; min-width: 32px; background: #ece9fb; color: #1b0087 }
         .tbgroup .sw { width: 22px; height: 22px; min-width: 22px; padding: 0; border-radius: 50%; border: 1px solid #8a9aab }
         .tbgroup .sw.none { background: white; color: #a90000; font-size: 13px; line-height: 1 }
         .tbgroup input[type=color] { width: 30px; height: 28px; padding: 1px; border-radius: 6px; cursor: pointer }
@@ -147,7 +147,7 @@
         .rich ul, .rich ol { margin: 4px 0; padding-left: 22px; white-space: normal }
         .inl { display: inline-block; min-width: 24px; padding: 0 3px; border-radius: 4px; outline: 0 }
         .rich:hover, .inl:hover { box-shadow: 0 0 0 1px #8fb3c9 }
-        .rich:focus, .inl:focus { box-shadow: 0 0 0 2px #2788a5aa; background: #f8fcfe }
+        .rich:focus, .inl:focus { box-shadow: 0 0 0 2px #7c5cffaa; background: #f8fcfe }
         .rich:empty::before, .inl:empty::before { content: attr(data-ph); color: #9aa5b1 }
         #report.exporting .rich, #report.exporting .inl { box-shadow: none !important; background: none !important }
         #report.exporting .rich:empty::before, #report.exporting .inl:empty::before { content: none }
@@ -214,13 +214,19 @@
                 <div class="formgrid">
                     <div class="wide"><label>Destinatários (e-mails separados por vírgula ou ;)</label><input id="paraEmails" placeholder="supervisor@konecta.com, gestor@latam.com"></div>
                 </div>
-                <div class="status">"Encaminhar" abre o Gmail com o e-mail pronto, copia o texto e registra a contagem. "Supervisores" preenche automaticamente.</div>
+                <div class="status">"Encaminhar" abre o Gmail na conta @konecta.com como remetente, copia o texto e registra a contagem. "Supervisores" preenche automaticamente.</div>
                 <div class="btnrow actions"><button class="primary" id="refresh"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Atualizar report</button><button
                         class="secondary" id="saveJpg"><i class="bi bi-image" aria-hidden="true"></i> Salvar como JPG</button><button class="secondary"
                         id="copy"><i class="bi bi-clipboard" aria-hidden="true"></i> Copiar texto</button><button class="secondary"
                         id="forward"><i class="bi bi-envelope-arrow-up" aria-hidden="true"></i> Encaminhar (Gmail)</button><button class="secondary"
+                        id="forwardDelegar" style="display:none"><i class="bi bi-arrow-right-square" aria-hidden="true"></i> Encaminhar p/ outro monitor</button><button class="secondary"
+                        id="verDelegados" style="display:none"><i class="bi bi-inbox" aria-hidden="true"></i> Reports p/ você <span id="delegadosCount"></span></button><button class="secondary"
                         id="useSupervisors"><i class="bi bi-people" aria-hidden="true"></i> Supervisores</button><button class="secondary"
                         id="baixarEml"><i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> Baixar .eml</button></div>
+                <div id="delegadosPanel" style="display:none; margin-top:14px;">
+                    <div style="font-weight:bold; font-size:13px; margin-bottom:8px;">Reports encaminhados para você enviar</div>
+                    <div id="delegadosList"></div>
+                </div>
             </section>
             <section class="panel">
                 <h2>Pré-visualização do report <small>(clique em qualquer texto para editar)</small></h2>
@@ -818,6 +824,7 @@
                 const { openGmailCompose } = await import('./report-email.js');
                 const { insertReport } = await import('./reports-service.js');
                 const { getSession, getProfile } = await import('./auth.js');
+                const { GMAIL_AUTHUSER } = await import('./config.js');
 
                 const user = await getSession();
                 if (!user) { alert('Você precisa estar logado para encaminhar.'); return; }
@@ -834,7 +841,15 @@
                 const fullBody = getReportText();
                 // O Gmail trunca URLs longas: envia um corpo enxuto e copia o texto completo.
                 const shortBody = fullBody.slice(0, 1500);
-                openGmailCompose({ to, subject, body: shortBody });
+
+                // Remetente fixo na conta Konecta (@konecta.com) — nunca @outsourcing-account.com.
+                // Permite ajuste por usuário via localStorage.gmailAuthuser; senão usa o padrão do config.js.
+                const gmailOverride = localStorage.getItem('gmailAuthuser');
+                const authuser = (gmailOverride !== null && !isNaN(Number(gmailOverride)))
+                    ? Number(gmailOverride)
+                    : GMAIL_AUTHUSER;
+
+                openGmailCompose({ to, subject, body: shortBody, authuser });
                 try { await navigator.clipboard.writeText(fullBody); } catch (e) {}
 
                 await insertReport({
@@ -846,15 +861,146 @@
                     supervisor: $('rsup').textContent.trim() || '—',
                     turma: $('rcell').textContent.trim() || $('cell').value.trim(),
                     assunto: subject,
+                    callid: $('rcallid').textContent.trim() || $('callid').value.trim(),
                     destinatarios: to.map(email => ({ email })),
                     corpo: fullBody
                 });
 
-                alert('Gmail aberto com o rascunho pronto. O texto completo foi copiado (cole no e-mail se necessário) e a contagem foi registrada.');
+                alert('Gmail aberto com o rascunho pronto. Confirme que o remetente ("De") é @konecta.com antes de enviar. O texto completo foi copiado e a contagem foi registrada.');
             } catch (err) {
                 alert('Erro ao encaminhar: ' + err.message);
             }
         };
+
+        /* ===== Delegação de report para outro monitor (@konecta.com) ===== */
+        async function getCurrentUserForForward() {
+            const { getSession } = await import('./auth.js');
+            return getSession();
+        }
+
+        function buildReportSubject() {
+            const agente = $('ragent').textContent.trim() || $('agent').value.trim();
+            const rk = $('rbp').textContent.trim() || $('bp').value.trim();
+            const data = $('rdate').textContent.trim() || $('date').value.trim();
+            return `Report Qualidade — ${agente} (${rk}) — ${data}`;
+        }
+
+        $('forwardDelegar').onclick = async () => {
+            try {
+                const { insertReporteDelegado } = await import('./reports-service.js');
+                const user = await getCurrentUserForForward();
+                if (!user) { alert('Você precisa estar logado.'); return; }
+
+                const to = parseEmails($('paraEmails').value);
+                const fullBody = getReportText();
+                await insertReporteDelegado({
+                    solicitante_id: user.id,
+                    solicitante_nome: (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || user.email,
+                    solicitante_email: user.email,
+                    agente: $('ragent').textContent.trim() || $('agent').value.trim(),
+                    celula: $('rcell').textContent.trim() || $('cell').value.trim(),
+                    supervisor: $('rsup').textContent.trim() || '—',
+                    turma: $('rcell').textContent.trim() || $('cell').value.trim(),
+                    assunto: buildReportSubject(),
+                    callid: $('rcallid').textContent.trim() || $('callid').value.trim(),
+                    destinatarios: to.map(email => ({ email })),
+                    corpo: fullBody
+                });
+                alert('Report enviado para a fila. Um monitor com e-mail @konecta.com vai encaminhá-lo pelo Gmail.');
+            } catch (err) {
+                alert('Erro ao delegar: ' + err.message);
+            }
+        };
+
+        let delegadosVisible = false;
+        $('verDelegados').onclick = () => {
+            delegadosVisible = !delegadosVisible;
+            $('delegadosPanel').style.display = delegadosVisible ? '' : 'none';
+            if (delegadosVisible) loadDelegados();
+        };
+
+        async function loadDelegados() {
+            try {
+                const { fetchReportesDelegadosPendentes } = await import('./reports-service.js');
+                const items = await fetchReportesDelegadosPendentes();
+                const list = $('delegadosList');
+                const count = $('delegadosCount');
+                count.textContent = items.length ? '(' + items.length + ')' : '';
+                if (!items.length) {
+                    list.innerHTML = '<div class="status">Nenhum report aguardando envio.</div>';
+                    return;
+                }
+                list.innerHTML = items.map(function (d) {
+                    const dest = (d.destinatarios || []).map(x => x.email).join(', ');
+                    return '<div class="case" style="cursor:default">' +
+                        '<strong>' + esc(d.assunto || 'Report') + '</strong>' +
+                        '<small>Solicitado por: ' + esc(d.solicitante_nome || d.solicitante_email || '—') + ' · Agente: ' + esc(d.agente || '—') + '</small><br>' +
+                        'Supervisor: ' + esc(d.supervisor || '—') + ' · Destinatários: ' + esc(dest) +
+                        '<div style="margin-top:6px"><button class="secondary" onclick="enviarDelegado(\'' + d.id + '\')">Enviar pelo Gmail</button></div></div>';
+                }).join('');
+            } catch (err) {
+                $('delegadosList').innerHTML = '<div class="status">Erro: ' + esc(err.message) + '</div>';
+            }
+        }
+
+        window.enviarDelegado = async function (id) {
+            try {
+                const { openGmailCompose } = await import('./report-email.js');
+                const { fetchReportesDelegadosPendentes, marcarDelegadoEnviado, insertReport } = await import('./reports-service.js');
+                const { GMAIL_AUTHUSER } = await import('./config.js');
+                const user = await getCurrentUserForForward();
+
+                const items = await fetchReportesDelegadosPendentes();
+                const d = items.find(x => x.id === id);
+                if (!d) { alert('Report não encontrado.'); return; }
+
+                const gmailOverride = localStorage.getItem('gmailAuthuser');
+                const authuser = (gmailOverride !== null && !isNaN(Number(gmailOverride))) ? Number(gmailOverride) : GMAIL_AUTHUSER;
+                openGmailCompose({
+                    to: (d.destinatarios || []).map(x => x.email),
+                    subject: d.assunto || 'Report Qualidade',
+                    body: (d.corpo || '').slice(0, 1500),
+                    authuser
+                });
+                try { await navigator.clipboard.writeText(d.corpo || ''); } catch (e) {}
+                await marcarDelegadoEnviado(id, user ? user.id : null);
+
+                // Contabiliza apenas para o monitor que enviou (e não para quem delegou)
+                if (user) {
+                    await insertReport({
+                        monitor_id: user.id,
+                        monitor_nome: (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || user.email,
+                        monitor_email: user.email,
+                        agente: d.agente || '',
+                        celula: d.celula || '',
+                        supervisor: d.supervisor || '—',
+                        turma: d.turma || '',
+                        assunto: d.assunto || 'Report Qualidade',
+                        destinatarios: d.destinatarios || [],
+                        corpo: d.corpo || '',
+                        callid: d.callid || ''
+                    });
+                }
+
+                alert('Gmail aberto. Confirme o remetente ("De") @konecta.com e envie.');
+                loadDelegados();
+            } catch (err) {
+                alert('Erro: ' + err.message);
+            }
+        };
+
+        /* Mostra o botão correto conforme o e-mail do monitor conectado */
+        (async function initForwardButtons() {
+            try {
+                const user = await getCurrentUserForForward();
+                if (!user) return;
+                const isKonecta = (user.email || '').toLowerCase().endsWith('@konecta.com');
+                $('forward').style.display = isKonecta ? '' : 'none';
+                $('forwardDelegar').style.display = isKonecta ? 'none' : '';
+                $('verDelegados').style.display = isKonecta ? '' : 'none';
+                if (isKonecta) loadDelegados();
+            } catch (e) { /* silencioso */ }
+        })();
 
         /* Inicia com o modelo Especial de Natal pronto para edição */
         applyXmasPreset();
