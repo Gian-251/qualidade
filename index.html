@@ -211,9 +211,16 @@
                     <div class="wide"><label>Nota NPS / KPI</label><input id="nps" value="10 · PROMOTOR"></div>
                 </div>
                 <div class="status">Todos os textos do report podem ser clicados e editados diretamente ao lado, usando a barra de formatação.</div>
+                <div class="formgrid">
+                    <div class="wide"><label>Destinatários (e-mails separados por vírgula ou ;)</label><input id="paraEmails" placeholder="supervisor@konecta.com, gestor@latam.com"></div>
+                </div>
+                <div class="status">"Encaminhar" abre o Gmail com o e-mail pronto, copia o texto e registra a contagem. "Supervisores" preenche automaticamente.</div>
                 <div class="btnrow actions"><button class="primary" id="refresh"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Atualizar report</button><button
                         class="secondary" id="saveJpg"><i class="bi bi-image" aria-hidden="true"></i> Salvar como JPG</button><button class="secondary"
-                        id="copy"><i class="bi bi-clipboard" aria-hidden="true"></i> Copiar texto</button></div>
+                        id="copy"><i class="bi bi-clipboard" aria-hidden="true"></i> Copiar texto</button><button class="secondary"
+                        id="forward"><i class="bi bi-envelope-arrow-up" aria-hidden="true"></i> Encaminhar (Gmail)</button><button class="secondary"
+                        id="useSupervisors"><i class="bi bi-people" aria-hidden="true"></i> Supervisores</button><button class="secondary"
+                        id="baixarEml"><i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> Baixar .eml</button></div>
             </section>
             <section class="panel">
                 <h2>Pré-visualização do report <small>(clique em qualquer texto para editar)</small></h2>
@@ -758,8 +765,8 @@
             }
         };
 
-        $('copy').onclick = () => {
-            const t = [
+        function getReportText() {
+            return [
                 $('rtitle').textContent.trim(),
                 `Agente: ${$('ragent').textContent.trim() || '—'} | RK: ${$('rbp').textContent.trim() || '—'} | Célula: ${$('rcell').textContent.trim() || '—'}`,
                 `Supervisor: ${$('rsup').textContent.trim() || '—'}`,
@@ -772,7 +779,81 @@
                 `${$('laction').textContent.trim()} ${$('raction').innerText.trim()}`,
                 `${$('lreturn').textContent.trim()} ${$('rreturn').textContent.trim()}`
             ].join('\n');
-            navigator.clipboard.writeText(t);
+        }
+
+        $('copy').onclick = () => {
+            navigator.clipboard.writeText(getReportText());
+        };
+
+        /* ===== Encaminhamento por Gmail + registro no Supabase ===== */
+        function parseEmails(v) {
+            return String(v || '').split(/[,;]+/).map(s => s.trim()).filter(s => s.includes('@'));
+        }
+
+        $('useSupervisors').onclick = async () => {
+            try {
+                const { supabase } = await import('./supabase-client.js');
+                const { data, error } = await supabase.from('perfis').select('nome, email, cargo').in('cargo', ['supervisor', 'admin']);
+                if (error) throw error;
+                const emails = (data || []).map(p => p.email).filter(Boolean);
+                const current = parseEmails($('paraEmails').value);
+                const merged = [...new Set([...current, ...emails])];
+                $('paraEmails').value = merged.join(', ');
+            } catch (err) {
+                alert('Erro ao buscar supervisores: ' + err.message);
+            }
+        };
+
+        $('baixarEml').onclick = async () => {
+            const { downloadEml } = await import('./report-email.js');
+            downloadEml({
+                subject: $('rtitle').textContent.trim(),
+                to: parseEmails($('paraEmails').value),
+                body: getReportText()
+            });
+        };
+
+        $('forward').onclick = async () => {
+            try {
+                const { openGmailCompose } = await import('./report-email.js');
+                const { insertReport } = await import('./reports-service.js');
+                const { getSession, getProfile } = await import('./auth.js');
+
+                const user = await getSession();
+                if (!user) { alert('Você precisa estar logado para encaminhar.'); return; }
+                const profile = await getProfile();
+
+                const to = parseEmails($('paraEmails').value);
+                if (!to.length) { alert('Informe ao menos um e-mail de destinatário.'); return; }
+
+                const agente = $('ragent').textContent.trim() || $('agent').value.trim();
+                const rk = $('rbp').textContent.trim() || $('bp').value.trim();
+                const data = $('rdate').textContent.trim() || $('date').value.trim();
+                const subject = `Report Qualidade — ${agente} (${rk}) — ${data}`;
+
+                const fullBody = getReportText();
+                // O Gmail trunca URLs longas: envia um corpo enxuto e copia o texto completo.
+                const shortBody = fullBody.slice(0, 1500);
+                openGmailCompose({ to, subject, body: shortBody });
+                try { await navigator.clipboard.writeText(fullBody); } catch (e) {}
+
+                await insertReport({
+                    monitor_id: user.id,
+                    monitor_nome: profile?.nome || user.email,
+                    monitor_email: user.email,
+                    agente,
+                    celula: $('rcell').textContent.trim() || $('cell').value.trim(),
+                    supervisor: $('rsup').textContent.trim() || '—',
+                    turma: $('rcell').textContent.trim() || $('cell').value.trim(),
+                    assunto: subject,
+                    destinatarios: to.map(email => ({ email })),
+                    corpo: fullBody
+                });
+
+                alert('Gmail aberto com o rascunho pronto. O texto completo foi copiado (cole no e-mail se necessário) e a contagem foi registrada.');
+            } catch (err) {
+                alert('Erro ao encaminhar: ' + err.message);
+            }
         };
 
         /* Inicia com o modelo Especial de Natal pronto para edição */

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Respostas dos Supervisores - Confirmação de feedback aplicado nas turmas">
+    <meta name="author" content="Equipe de Qualidade">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Respostas do Supervisor | Qualidade</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="menu.css">
+    <style>
+        :root { --latam-blue: #00205b; --latam-red: #e31837; --line: #d9dde3; --page: #f3f5f8; }
+        body { margin: 0; background: var(--page); color: #222; }
+        .page-content { margin: 20px auto; max-width: 1200px; padding: 0 20px; }
+        .panel { background: white; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 8px #0000000a; margin-bottom: 20px; padding: 20px; }
+        .panel h2 { border-left: 4px solid var(--latam-red); color: var(--latam-blue); font-size: 18px; margin: 0 0 16px; padding-left: 9px; }
+        .btn-latam { --bs-btn-bg: var(--latam-red); --bs-btn-border-color: var(--latam-red); --bs-btn-color: white; --bs-btn-hover-bg: #bd1230; --bs-btn-hover-border-color: #bd1230; --bs-btn-hover-color: white; }
+        .report-card { border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 14px; background: #fff; }
+        .report-card .meta { color: #444; font-size: 13px; }
+        .report-card .meta b { color: var(--latam-blue); }
+        .table-wrap { overflow-x: auto; }
+        table { font-size: 13px; min-width: 640px; }
+        .table thead th { background: #e8edf5; color: var(--latam-blue); text-align: center; white-space: nowrap; }
+        #toast { background: var(--latam-blue); border-radius: 6px; bottom: 20px; box-shadow: 0 4px 12px #0003; color: white; opacity: 0; padding: 12px 18px; pointer-events: none; position: fixed; right: 20px; transition: opacity .25s; z-index: 1100; }
+        #toast.show { opacity: 1; }
+    </style>
+</head>
+
+<body>
+<div class="page-content">
+        <header class="topbar" style="background:var(--latam-blue); color:#fff; padding:20px 28px; border-bottom:4px solid var(--latam-red); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+            <div>
+                <h1 style="margin:0; font-size:22px">✅ Respostas do Supervisor</h1>
+                <p style="margin:4px 0 0; opacity:.9">Confirme se o feedback foi aplicado com a turma de cada report</p>
+            </div>
+            <div class="d-flex align-items-center gap-2" id="userInfo" style="display:none;">
+                <span style="opacity:.9">Logado como: <strong id="userEmail"></strong></span>
+                <button class="btn btn-sm btn-danger" id="btnLogoutNav"><i class="bi bi-box-arrow-right"></i> Sair</button>
+            </div>
+        </header>
+
+        <main>
+            <section class="panel" id="deniedSection" style="display:none;">
+                <h2>Acesso Restrito</h2>
+                <div class="alert alert-warning">
+                    <i class="bi bi-shield-exclamation"></i> Apenas usuários com cargo <strong>supervisor</strong> ou
+                    <strong>admin</strong> podem acessar esta página.
+                </div>
+                <a href="qualidade.html" class="btn btn-latam">Voltar ao Painel de Qualidade</a>
+            </section>
+
+            <section class="panel" id="contentSection" style="display:none;">
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-pendentes" data-bs-toggle="tab" data-bs-target="#pendentes" type="button" role="tab">Pendentes</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-contagem" data-bs-toggle="tab" data-bs-target="#contagem" type="button" role="tab">Contagem do mês</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="pendentes" role="tabpanel">
+                        <div class="d-flex gap-2 mb-3 flex-wrap">
+                            <button class="btn btn-outline-secondary" type="button" onclick="loadPending()"><i class="bi bi-arrow-clockwise"></i> Atualizar</button>
+                            <span class="text-muted align-self-center" id="pendingCount"></span>
+                        </div>
+                        <div id="pendentesList"></div>
+                    </div>
+
+                    <div class="tab-pane fade" id="contagem" role="tabpanel">
+                        <div class="d-flex gap-2 mb-3 flex-wrap">
+                            <button class="btn btn-outline-secondary" type="button" onclick="loadContagem()"><i class="bi bi-arrow-clockwise"></i> Atualizar</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="table table-bordered table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Mês</th>
+                                        <th>Monitor</th>
+                                        <th>Reports encaminhados</th>
+                                        <th>Respondidos</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="contagemBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="menu.js"></script>
+<script type="module">
+        import { getSession, getProfile, signOut } from './auth.js';
+        import {
+            fetchAllReports,
+            fetchMinhasRespostas,
+            fetchContagemMensal,
+            insertResposta,
+            markReportRespondido
+        } from './reports-service.js';
+
+        let currentUser = null;
+        let currentProfile = null;
+        const toastEl = document.getElementById('toast');
+
+        function showToast(message, type = 'success') {
+            toastEl.textContent = message;
+            toastEl.style.background = type === 'success' ? '#146b3a' : type === 'error' ? '#b00000' : '#00205b';
+            toastEl.classList.add('show');
+            setTimeout(() => toastEl.classList.remove('show'), 3000);
+        }
+
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        window.loadPending = async function () {
+            try {
+                const reports = await fetchAllReports();
+                const minhas = await fetchMinhasRespostas(currentUser.id);
+                const respondidos = new Set(minhas.map(r => r.report_id));
+                const meuEmail = currentUser.email.toLowerCase();
+                const meuNome = currentProfile?.nome;
+                const isAdmin = currentProfile?.cargo === 'admin';
+
+                const pendentes = reports.filter(r => {
+                    if (respondidos.has(r.id)) return false;
+                    if (isAdmin) return true;
+                    const destinadoAMim = (r.destinatarios || []).some(d => String(d.email).toLowerCase() === meuEmail);
+                    const supervisorIgual = meuNome && String(r.supervisor).toLowerCase() === meuNome.toLowerCase();
+                    return destinadoAMim || supervisorIgual;
+                });
+
+                const list = document.getElementById('pendentesList');
+                document.getElementById('pendingCount').textContent = pendentes.length + ' aguardando resposta';
+
+                if (!pendentes.length) {
+                    list.innerHTML = '<div class="alert alert-success"><i class="bi bi-check2-circle"></i> Nenhum report pendente de resposta. Bom trabalho!</div>';
+                    return;
+                }
+
+                list.innerHTML = pendentes.map(r => {
+                    const dest = (r.destinatarios || []).map(d => d.email).join(', ');
+                    return `
+                    <div class="report-card">
+                        <div class="meta">
+                            <b>${esc(r.assunto || 'Report')}</b><br>
+                            Agente: ${esc(r.agente || '—')} &nbsp;|&nbsp; Célula/Turma: ${esc(r.turma || r.celula || '—')} &nbsp;|&nbsp; Supervisor: ${esc(r.supervisor || '—')}<br>
+                            Monitor: ${esc(r.monitor_nome || '—')} &nbsp;|&nbsp; Enviado em: ${esc(r.criado_em ? new Date(r.criado_em).toLocaleString('pt-BR') : '—')}<br>
+                            Destinatários: ${esc(dest)}
+                        </div>
+                        <hr class="my-2">
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <textarea class="form-control form-control-sm" id="com-${r.id}" rows="2" placeholder="Comentário opcional sobre a aplicação do feedback..."></textarea>
+                            </div>
+                            <div class="col-12 d-flex gap-2">
+                                <button class="btn btn-sm btn-success" onclick="responder('${r.id}', true)"><i class="bi bi-check-lg"></i> Aplicado</button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="responder('${r.id}', false)"><i class="bi bi-x-lg"></i> Não aplicado</button>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (err) {
+                showToast('Erro ao carregar pendentes: ' + err.message, 'error');
+            }
+        };
+
+        window.responder = async function (reportId, aplicado) {
+            try {
+                const comentario = document.getElementById('com-' + reportId).value.trim();
+                await insertResposta({
+                    report_id: reportId,
+                    supervisor_id: currentUser.id,
+                    feedback_aplicado: aplicado,
+                    comentario
+                });
+                await markReportRespondido(reportId);
+                showToast('Resposta registrada com sucesso');
+                loadPending();
+                loadContagem();
+            } catch (err) {
+                showToast('Erro ao registrar resposta: ' + err.message, 'error');
+            }
+        };
+window.loadContagem = async function () {
+            try {
+                const rows = await fetchContagemMensal();
+                const map = {};
+
+                rows.forEach(r => {
+                    const d = r.criado_em ? new Date(r.criado_em) : new Date();
+                    const mes = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                    if (!map[mes]) map[mes] = {};
+                    if (!map[mes][r.monitor_id]) {
+                        map[mes][r.monitor_id] = { nome: r.monitor_nome || r.monitor_email || '—', total: 0, respondidos: 0 };
+                    }
+                    map[mes][r.monitor_id].total++;
+                    if (r.status === 'respondido') map[mes][r.monitor_id].respondidos++;
+                });
+
+                const meses = Object.keys(map).sort().reverse();
+                const tbody = document.getElementById('contagemBody');
+                tbody.innerHTML = '';
+
+                let hasData = false;
+                meses.forEach(mes => {
+                    Object.values(map[mes]).forEach(m => {
+                        hasData = true;
+                        const tr = document.createElement('tr');
+                        const [ano, mesNum] = mes.split('-');
+                        const mesLabel = new Date(Number(ano), Number(mesNum) - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+                        tr.innerHTML = `
+                            <td>${esc(mesLabel)}</td>
+                            <td>${esc(m.nome)}</td>
+                            <td class="text-center">${m.total}</td>
+                            <td class="text-center">${m.respondidos}</td>`;
+                        tbody.appendChild(tr);
+                    });
+                });
+
+                if (!hasData) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Nenhum report encaminhado ainda.</td></tr>';
+                }
+            } catch (err) {
+                showToast('Erro ao carregar contagem: ' + err.message, 'error');
+            }
+        };
+
+        async function init() {
+            currentUser = await getSession();
+            if (!currentUser) {
+                window.location.href = 'qualidade.html';
+                return;
+            }
+
+            currentProfile = await getProfile();
+            const cargo = currentProfile?.cargo;
+            if (cargo !== 'supervisor' && cargo !== 'admin') {
+                document.getElementById('deniedSection').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('contentSection').style.display = 'block';
+            document.getElementById('userInfo').style.display = 'flex';
+            document.getElementById('userEmail').textContent = currentUser.email;
+
+            document.getElementById('btnLogoutNav').onclick = async () => {
+                await signOut();
+                window.location.href = 'qualidade.html';
+            };
+
+            loadPending();
+            loadContagem();
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
