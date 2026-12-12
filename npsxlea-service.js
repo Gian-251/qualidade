@@ -86,6 +86,7 @@ export function createDbAdapter() {
               .limit(1000);
             if (error) {
               console.error('Erro ao carregar casos:', error);
+              cb({ docs: [] });  // chama callback com dados vazios em vez de retornar
               return;
             }
             cb({
