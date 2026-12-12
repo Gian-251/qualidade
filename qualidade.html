@@ -1803,30 +1803,7 @@
 
         // Usuário autenticado: mostra a aplicação e ativa auto-save
         // (usa textContent para evitar XSS no e-mail do usuário)
-        const userBar = document.createElement("div");
-        userBar.style.cssText =
-          "background:#2800C8; color:#fff; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; font-family:Arial,sans-serif;";
-
-        const spanLogado = document.createElement("span");
-        spanLogado.textContent = "👤 Logado como: ";
-        const strongEmail = document.createElement("strong");
-        strongEmail.textContent = user.email;
-        spanLogado.appendChild(strongEmail);
-
-        const btnLogout = document.createElement("button");
-        btnLogout.id = "btnLogoutApp";
-        btnLogout.style.cssText =
-          "background:#5b3fd6; color:#fff; border:none; padding:6px 14px; border-radius:6px; cursor:pointer;";
-        btnLogout.textContent = "Sair";
-
-        userBar.appendChild(spanLogado);
-        userBar.appendChild(btnLogout);
-        document.body.insertBefore(userBar, document.body.firstChild);
-
-        btnLogout.onclick = async () => {
-          await signOut();
-          location.reload();
-        };
+        // O botão "Sair" agora fica no menu compartilhado (menu.js), disponível em todas as páginas.
 
         // ===== Sincronização com Supabase (por usuário) =====
         let syncTimer = null;

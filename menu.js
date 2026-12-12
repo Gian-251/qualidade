@@ -36,7 +36,11 @@
             '</button>' +
             '<div class="collapse navbar-collapse" id="appNavigation">' +
                 '<div class="navbar-nav ms-lg-auto py-2 py-lg-0">' + links + '</div>' +
-                '<div class="app-user ms-lg-2 py-2 py-lg-0" id="appUser"></div>' +
+                '<a class="app-delegados" id="appDelegados" href="index.html" style="display:none">' +
+                    '<i class="bi bi-inbox" aria-hidden="true"></i><span id="appDelegadosCount"></span>' +
+                '</a>' +
+                '<div class="app-user ms-lg-2 py-2 py-lg-0 d-flex align-items-center gap-2" id="appUser"></div>' +
+                '<button class="btn btn-sm btn-outline-light ms-2" id="appLogout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair</button>' +
             '</div>' +
         '</div>';
 
@@ -90,5 +94,39 @@
         } catch (e) {
             // Falha silenciosa: não quebra a navegação
         }
+    })();
+
+    // Botão de sair (disponível em todas as páginas)
+    const btnLogout = document.getElementById('appLogout');
+    if (btnLogout) {
+        btnLogout.onclick = async () => {
+            try {
+                const { signOut } = await import('./auth.js');
+                await signOut();
+            } catch (e) {
+                // ignora falha
+            }
+            window.location.href = 'index.html';
+        };
+    }
+
+    // Contador de reports delegados (aparece para monitor @konecta.com em todas as páginas)
+    (async function () {
+        try {
+            const badge = document.getElementById('appDelegados');
+            if (!badge) return;
+            const { getSession } = await import('./auth.js');
+            const user = await getSession();
+            if (!user) return;
+            const isKonecta = (user.email || '').toLowerCase().endsWith('@konecta.com');
+            if (!isKonecta) return;
+            const { fetchReportesDelegadosPendentes } = await import('./reports-service.js');
+            const pendentes = await fetchReportesDelegadosPendentes();
+            const n = Array.isArray(pendentes) ? pendentes.length : 0;
+            if (n > 0) {
+                document.getElementById('appDelegadosCount').textContent = 'Reports p/ você (' + n + ')';
+                badge.style.display = 'flex';
+            }
+        } catch (e) { /* silencioso */ }
     })();
 })();
