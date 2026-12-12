@@ -1149,16 +1149,18 @@
         });
         const mais = h(
           "select",
-          { multiple, size: 4, ariaLabel: "Adicionar filtros" },
+          { size: 4, ariaLabel: "Adicionar filtros" },
           h("option", { value: "" }, "+ Adicionar filtros"),
           ...[{ k: "_sag", n: "SAG" }, ...cols]
             .filter((c) => !usados.includes(c.k))
             .map((c) => h("option", { value: c.k }, c.n.slice(0, 50))),
         );
         mais.onchange = () => {
-          const novos = Array.from(mais.selectedOptions).map(
-            (o) => o.value,
-          );
+          // Para o modo multi-select, permitimos selecionar várias colunas
+          // e adicionamos todas de uma vez ao ativos
+          const novos = Array.from(mais.options)
+            .filter(o => o.selected)
+            .map(o => o.value);
           ativos = [...usados, ...novos.filter((y) => !usados.includes(y))];
           mais.value = "";
           guarda();
