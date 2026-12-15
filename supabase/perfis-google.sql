@@ -5,6 +5,10 @@
 -- ============================================================
 
 -- ------------------------------------------------------------
+-- Domínio do e-mail não é barreira de segurança (login Google + RLS controlam).
+-- Remove a restrição antiga que bloqueava logins @gmail.com no seed abaixo.
+ALTER TABLE perfis DROP CONSTRAINT IF EXISTS chk_email_dominio_permitido;
+
 -- Migração: garante a coluna email em perfis e preenche com o
 -- e-mail real de cada login (auth.users). Instalações antigas
 -- criaram perfis sem essa coluna e as RPCs abaixo dependem dela.
@@ -64,8 +68,8 @@ CREATE OR REPLACE FUNCTION public.admin_perfil_salvar(
     p_id uuid DEFAULT NULL,
     p_email text DEFAULT NULL,
     p_nome text DEFAULT NULL,
-    p_cargo text
-) RETURNS perfis
+    p_cargo text DEFAULT NULL
+) RETURNS SETOF perfis
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
 AS $$
 DECLARE
@@ -76,7 +80,7 @@ BEGIN
     IF public.perfil_cargo() <> 'admin' THEN
         RAISE EXCEPTION 'Apenas o admin pode gerenciar usuários.';
     END IF;
-    IF p_cargo NOT IN ('monitor', 'analista', 'supervisor', 'admin') THEN
+    IF p_cargo IS NULL OR p_cargo NOT IN ('monitor', 'analista', 'supervisor', 'admin') THEN
         RAISE EXCEPTION 'Cargo inválido.';
     END IF;
 

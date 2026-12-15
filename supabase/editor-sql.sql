@@ -16,23 +16,11 @@ CREATE TABLE IF NOT EXISTS perfis (
     criado_em TIMESTAMPTZ DEFAULT now()
 );
 
--- Restrição: apenas e-mails dos domínios permitidos (ignora se já existir)
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_constraint
-        WHERE conname = 'chk_email_dominio_permitido'
-    ) THEN
-        ALTER TABLE perfis
-        ADD CONSTRAINT chk_email_dominio_permitido
-        CHECK (
-            email ILIKE '%@outsourcing-account.com'
-            OR email ILIKE '%@konecta.com'
-            OR email ILIKE '%@latam.com'
-        );
-    END IF;
-END
-$$;
+-- Migração: domínio de e-mail NÃO é barreira de segurança (login Google + RLS
+-- controlam o acesso). Logins @gmail.com são válidos; restrição antiga removida.
+ALTER TABLE perfis DROP CONSTRAINT IF EXISTS chk_email_dominio_permitido;
+
+-- Migração: garante a coluna email em perfis e preenche com o
 
 -- 2.0b) Migração: coluna email em perfis (instalações antigas não a têm).
 -- As RPCs de gestão de usuários (perfis-google.sql) gravam/lêem esse campo.
