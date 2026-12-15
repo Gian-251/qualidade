@@ -1,7 +1,10 @@
 -- ============================================================
--- SQL EDITOR - Supabase: Tabela qualidade + Perfis com restrição de e-mail
+-- SQL EDITOR - Supabase: Tabela qualidade + Perfis
 -- Projeto: qualidade | Qualidade
--- Domínios permitidos: @outsourcing-account.com, @konecta.com, @latam.com
+-- Cargos: monitor, analista, supervisor, admin
+-- Login controlado pelo Google OAuth + RLS (domínio do e-mail não é barreira).
+-- Políticas de perfis e exclusão da base npslea ficam em perfis-google.sql /
+-- schema-npsxlea.sql; este script é a base idempotente das tabelas.
 -- ============================================================
 
 -- 1) Extensão para UUID (geralmente já ativa no Supabase)
@@ -113,6 +116,12 @@ CREATE TABLE IF NOT EXISTS qualidade (
 ALTER TABLE perfis ENABLE ROW LEVEL SECURITY;
 ALTER TABLE qualidade ENABLE ROW LEVEL SECURITY;
 
+-- Cargo do usuário autenticado (SECURITY DEFINER: as políticas de perfis
+-- NÃO podem consultar perfis dentro delas mesmas — evita recursão de RLS).
+CREATE OR REPLACE FUNCTION public.perfil_cargo() RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
+AS $$ SELECT cargo FROM perfis WHERE perfis.id = auth.uid() $$;
+
 -- 5) Políticas RLS de perfis (mesmo conjunto aplicado em perfis-google.sql):
 -- própria linha para o usuário comum, tudo para admin via perfil_cargo()
 -- (SECURITY DEFINER, sem consultar perfis dentro das políticas).
@@ -161,13 +170,10 @@ CREATE INDEX IF NOT EXISTS idx_perfis_email ON perfis(email);
 -- ============================================================
 -- COMO USAR:
 -- 1. Acesse https://app.supabase.com > seu projeto > SQL Editor
--- 2. Cole este script e execute (RUN)
--- 3. Cadastre usuários em Authentication > Users com e-mails:
---    - exemplo@outsourcing-account.com
---    - exemplo@konecta.com
---    - exemplo@latam.com
--- 4. Após criar o usuário no Auth, insira o perfil na tabela perfis
---    com o mesmo UUID do auth.users.
+-- 2. Execute este script (base) e depois perfis-google.sql (RPCs/RLS de perfis).
+-- 3. O login é pelo Google OAuth; ao entrar, o perfil é criado automaticamente
+--    (cargo padrão 'monitor'). O admin promove para analista/supervisor/admin
+--    na própria página admin.html.
 -- ============================================================
 
 -- Exemplo de inserção de perfil (substitua pelo UUID real do usuário):
