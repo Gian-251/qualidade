@@ -34,6 +34,27 @@ BEGIN
 END
 $$;
 
+-- 2.0b) Migração: coluna email em perfis (instalações antigas não a têm).
+-- As RPCs de gestão de usuários (perfis-google.sql) gravam/lêem esse campo.
+ALTER TABLE perfis ADD COLUMN IF NOT EXISTS email TEXT;
+
+UPDATE perfis p
+SET email = lower(u.email)
+FROM auth.users u
+WHERE p.id = u.id
+  AND (p.email IS NULL OR p.email = '');
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+        WHERE schemaname = 'public' AND indexname = 'idx_perfis_email_unico'
+    ) THEN
+        CREATE UNIQUE INDEX idx_perfis_email_unico ON perfis(email);
+    END IF;
+END
+$$;
+
 -- 2.1) Migração: inclui o cargo 'analista' (aba Analista / Supervisor no NPSxLEA)
 -- Remove o CHECK antigo de cargo (nome gerado automaticamente) e recria permitindo 'analista'.
 DO $$

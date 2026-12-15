@@ -428,8 +428,8 @@ window.editUser = function (id, nome, email, cargo) {
                     await updatePerfil(id, { nome, email, cargo });
                     showToast('Usuário atualizado com sucesso');
                 } else {
-                    await insertPerfil({ id: crypto.randomUUID(), nome, email, cargo });
-                    showToast('Perfil criado. Adicione o usuário em Authentication > Users no Supabase.');
+                    await insertPerfil({ nome, email, cargo });
+                    showToast('Perfil salvo. O usuário entra com Google e já vem com este cargo.');
                 }
                 userModalInstance.hide();
                 loadUsers();

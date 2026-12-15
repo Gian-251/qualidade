@@ -114,14 +114,12 @@ export async function upsertQualidade(data) {
 const PERFIS_TABLE = 'perfis';
 
 /**
- * Lista todos os perfis (apenas admin pode acessar).
+ * Lista todos os logins (com cargo) — exclusiva do admin, via RPC.
+ * Retorna também quem ainda não tem linha em perfis (tem_perfil = false).
  * @returns {Promise<Array>} Lista de perfis.
  */
 export async function fetchPerfis() {
-    const { data, error } = await supabase
-        .from(PERFIS_TABLE)
-        .select('*')
-        .order('nome', { ascending: true });
+    const { data, error } = await supabase.rpc('admin_perfis_listar');
 
     if (error) {
         console.error("Erro ao buscar perfis:", error);
@@ -131,41 +129,58 @@ export async function fetchPerfis() {
 }
 
 /**
- * Insere um novo perfil.
- * @param {object} data { id, nome, email, cargo }
- * @returns {Promise<object>} O perfil inserido.
+ * Cria/atualiza o perfil de um login — exclusiva do admin, via RPC.
+ * Se não houver id, localiza o login pelo e-mail em auth.users.
+ * @param {object} data { id?, nome, email, cargo }
+ * @returns {Promise<object>} O perfil salvo.
  */
 export async function insertPerfil(data) {
     try {
-        const { data: insertedData, error } = await supabase
-            .from(PERFIS_TABLE)
-            .insert([data])
-            .select();
+        const { data: insertedData, error } = await supabase.rpc('admin_perfil_salvar', {
+            p_id: data.id || null,
+            p_email: data.email || null,
+            p_nome: data.nome || null,
+            p_cargo: data.cargo
+        });
 
         if (error) throw error;
-        return insertedData[0];
+        return insertedData;
     } catch (e) {
-        console.error("Erro ao inserir perfil:", e);
+        console.error("Erro ao salvar perfil:", e);
         throw e;
     }
 }
 
 /**
- * Atualiza um perfil existente.
- * @param {string} id ID do perfil.
+ * Atualiza um perfil existente — exclusiva do admin, via RPC.
+ * @param {string} id ID do perfil (login).
  * @param {object} updates Campos a atualizar (nome, email, cargo).
  * @returns {Promise<object>} O perfil atualizado.
  */
 export async function updatePerfil(id, updates) {
     try {
-        const { data, error } = await supabase
-            .from(PERFIS_TABLE)
-            .update(updates)
-            .eq('id', id)
-            .select();
-
-        if (error) throw error;
-        return data[0];
+        let payload = {
+            nome: updates.nome,
+            email: updates.email,
+            cargo: updates.cargo
+        };
+        // Completa campos ausentes com os valores atuais.
+        if (!payload.nome || !payload.email || !payload.cargo) {
+            const { data: atual, error: errAtual } = await supabase
+                .from(PERFIS_TABLE)
+                .select('nome, email, cargo')
+                .eq('id', id)
+                .maybeSingle();
+            if (errAtual && errAtual.code !== 'PGRST116') throw errAtual;
+            if (atual) {
+                payload = {
+                    nome: payload.nome || atual.nome,
+                    email: payload.email || atual.email,
+                    cargo: payload.cargo || atual.cargo
+                };
+            }
+        }
+        return await insertPerfil({ id, ...payload });
     } catch (e) {
         console.error("Erro ao atualizar perfil:", e);
         throw e;
@@ -173,16 +188,14 @@ export async function updatePerfil(id, updates) {
 }
 
 /**
- * Exclui um perfil.
+ * Exclui o perfil (linha em perfis) — exclusiva do admin, via RPC.
+ * O login em auth.users permanece; ao entrar de novo, o perfil é recriado como monitor.
  * @param {string} id ID do perfil.
  * @returns {Promise<boolean>}
  */
 export async function deletePerfil(id) {
     try {
-        const { error } = await supabase
-            .from(PERFIS_TABLE)
-            .delete()
-            .eq('id', id);
+        const { error } = await supabase.rpc('admin_perfil_excluir', { p_id: id });
 
         if (error) throw error;
         return true;
