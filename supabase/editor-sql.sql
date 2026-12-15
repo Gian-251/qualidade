@@ -113,14 +113,26 @@ CREATE TABLE IF NOT EXISTS qualidade (
 ALTER TABLE perfis ENABLE ROW LEVEL SECURITY;
 ALTER TABLE qualidade ENABLE ROW LEVEL SECURITY;
 
--- 5) Políticas RLS: apenas usuários autenticados com e-mail nos domínios permitidos
--- perfis: leitura/escrita apenas para o próprio perfil (autenticado)
-DROP POLICY IF EXISTS "perfis_autenticado_proprio" ON perfis;
-CREATE POLICY "perfis_autenticado_proprio" ON perfis
-FOR ALL
-TO authenticated
-USING ((select auth.uid()) = id)
-WITH CHECK ((select auth.uid()) = id);
+-- 5) Políticas RLS de perfis (mesmo conjunto aplicado em perfis-google.sql):
+-- própria linha para o usuário comum, tudo para admin via perfil_cargo()
+-- (SECURITY DEFINER, sem consultar perfis dentro das políticas).
+DROP POLICY IF EXISTS "perfis_sel_proprio" ON perfis;
+CREATE POLICY "perfis_sel_proprio" ON perfis
+    FOR SELECT TO authenticated USING (auth.uid() = id);
+DROP POLICY IF EXISTS "perfis_ins_proprio" ON perfis;
+CREATE POLICY "perfis_ins_proprio" ON perfis
+    FOR INSERT TO authenticated WITH CHECK (auth.uid() = id);
+DROP POLICY IF EXISTS "perfis_upd_proprio" ON perfis;
+CREATE POLICY "perfis_upd_proprio" ON perfis
+    FOR UPDATE TO authenticated USING (auth.uid() = id) WITH CHECK (auth.uid() = id);
+DROP POLICY IF EXISTS "perfis_admin_todos" ON perfis;
+CREATE POLICY "perfis_admin_todos" ON perfis
+    FOR ALL TO authenticated
+    USING (public.perfil_cargo() = 'admin')
+    WITH CHECK (public.perfil_cargo() = 'admin');
+DROP POLICY IF EXISTS "perfis_gestores_select" ON perfis;
+CREATE POLICY "perfis_gestores_select" ON perfis
+    FOR SELECT TO authenticated USING (cargo IN ('supervisor', 'admin'));
 
 -- qualidade: monitor só acessa suas próprias monitorias
 DROP POLICY IF EXISTS "qualidade_monitor_proprio" ON qualidade;
