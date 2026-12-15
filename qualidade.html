@@ -1674,12 +1674,7 @@
     <script type="module" src="paineis-service.js"></script>
 
     <script type="module">
-      import {
-        getSession,
-        signOut,
-        signInWithGoogle,
-        baseUrl,
-      } from "./auth.js";
+      import { getSession, baseUrl } from "./auth.js";
       import { initAutoSave } from "./auto-save.js";
       import {
         savePainelQualidade,
@@ -1707,17 +1702,6 @@
 
       const user = await getSession();
 
-      // Se o usuário logou (inclusive via Google) com e-mail fora dos domínios permitidos, desloga
-      if (
-        user &&
-        !(
-          user.email.endsWith("@konecta.com") ||
-          user.email.endsWith("@latam.com") ||
-          user.email.endsWith("@outsourcing-account.com")
-        )
-      ) {
-        await signOut();
-      }
 
       if (
         !user ||
@@ -1726,73 +1710,7 @@
           user.email.endsWith("@latam.com") ||
           user.email.endsWith("@outsourcing-account.com")
         )
-      ) {
-        // Tela de login (apenas Google) — identidade própria da Qualidade
-        document.body.innerHTML = `
-                <div class="login-page">
-                    <div class="login-card">
-                        <div class="login-logo">
-                            <img src="konecta.png" alt="Konecta" class="login-brand">
-                            <h1>Qualidade</h1>
-                            <p>Painel de Monitoria de Qualidade</p>
-                        </div>
-                        <button type="button" id="btnGoogleLogin" class="btn-google">
-                            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                            </svg>
-                            Entrar com Google
-                        </button>
-                        <p class="login-hint">Acesso restrito a contas institucionais</p>
-                        <p class="login-domains">@konecta.com · @latam.com · @outsourcing-account.com</p>
-                    </div>
-                </div>
-                <style>
-                    .login-page {
-                        min-height: 100vh; display: flex; align-items: center;     justify-content: flex-end;
-                        background: linear-gradient(135deg, rgba(40,0,200,.55), rgba(27,0,135,.55)), url('fundologin.jpeg') center / cover no-repeat, #2800C8;
-                        font-family: 'Inter', Arial, sans-serif; padding: 286px;
-                    }
-                    .login-card {
-                  background: #e2e2e2;
-    border-radius: 21px;
-    padding: 40px 36px;
-    max-width: 395px;
-    width: 100%;
-    text-align: center;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
-                    }
-                    .login-logo { margin-bottom: 28px; }
-                    .login-brand {
-                        display: block; width: auto; height: auto;
-                        max-width: 180px; max-height: 90px;
-                        object-fit: contain; margin: 0 auto 18px;
-                    }
-                    .login-logo h1 { margin: 0 0 6px; color: #2800C8; font-size: 22px; }
-                    .login-logo p { margin: 0; color: #667085; font-size: 13px; }
-                    .btn-google {
-                        width: 100%; padding: 13px; background: #fff; color: #333;
-                        border: 1px solid #e1e4e8; border-radius: 8px; font-weight: 600;
-                        cursor: pointer; font-size: 15px; display: flex; align-items: center;
-                        justify-content: center; gap: 12px; transition: all .15s ease;
-                        box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-                    }
-                    .btn-google:hover { background: #f8f9fa; border-color: #c8cdd4; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
-                    .login-hint { margin: 22px 0 4px; color: #667085; font-size: 12px; }
-                    .login-domains { margin: 0; color: #2800C8; font-size: 11px; font-weight: 600; }
-                </style>
-            `;
-
-        document.getElementById("btnGoogleLogin").onclick = async () => {
-          // Preserva o destino original (redirect sanitizado) ao autenticar com Google
-          const params = new URLSearchParams(window.location.search);
-          const redirect =
-            sanitizeRedirect(params.get("redirect")) || "qualidade.html";
-          await signInWithGoogle(baseUrl() + redirect);
-        };
-      } else {
+      ) { const paginaAtual = window.location.pathname.split("/").pop() || "qualidade.html"; window.location.href = `login.html?redirect=${encodeURIComponent(paginaAtual)}`; } else {
         // Usuário autenticado: se veio de outra página via auth-guard, volta para lá (sanitizado)
         const redirectParam = sanitizeRedirect(
           new URLSearchParams(window.location.search).get("redirect"),
@@ -1875,3 +1793,5 @@
     </script>
   </body>
 </html>
+
+

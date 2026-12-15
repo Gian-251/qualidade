@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Login - Painel de Monitoria de Qualidade Konecta">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Login | Qualidade Konecta</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="menu.css">
+    <style>
+        :root {
+            --konecta: #2800C8;
+            --konecta-dark: #1b0087;
+            --konecta-accent: #5b3fd6;
+            --konecta-soft: #efeafc;
+            --konecta-page: #f4f3fa;
+            --konecta-line: #e3e3e3;
+            --konecta-ink: #1b1f24;
+            --konecta-muted: #667085;
+        }
+        body {
+            margin: 0;
+            background: linear-gradient(135deg, rgba(40, 0, 200, 0.55), rgba(27, 0, 135, 0.55)),
+                url('fundologin.jpeg') center / cover no-repeat, var(--konecta);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', Arial, sans-serif;
+            justify-content: flex-end;
+            padding: 140px;
+        }
+        .login-card {
+            background: #e2e2e2;
+            border-radius: 21px;
+            padding: 40px 36px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+        .login-logo { margin-bottom: 28px; }
+        .login-brand {
+            display: block; width: auto; height: auto;
+            max-width: 180px; max-height: 90px;
+            object-fit: contain; margin: 0 auto 18px;
+        }
+        .login-logo h1 { margin: 0 0 6px; color: var(--konecta); font-size: 22px; }
+        .login-logo p { margin: 0; color: var(--konecta-muted); font-size: 13px; }
+        .form-label {
+            display: block; font-weight: 600; font-size: 12px;
+            margin: 11px 0 5px; color: var(--konecta-ink); text-align: left;
+        }
+        .form-control {
+            width: 100%; border: 1px solid #cbd5df; border-radius: 6px;
+            padding: 9px; font: 13px Arial; background: white; box-sizing: border-box;
+        }
+        .form-control:focus {
+            border-color: var(--konecta);
+            box-shadow: 0 0 0 0.2rem rgba(40, 0, 200, 0.25);
+        }
+        .btn-primary {
+            width: 100%; padding: 12px; background: var(--konecta); border: none;
+            border-radius: 8px; font-weight: 600; font-size: 15px; color: white;
+            cursor: pointer; margin-top: 22px; transition: all 0.15s ease;
+        }
+        .btn-primary:hover { background: var(--konecta-dark); transform: translateY(-1px); }
+        .btn-google {
+            width: 100%; padding: 12px; background: #fff; color: #333;
+            border: 1px solid #e1e4e8; border-radius: 8px; font-weight: 600;
+            font-size: 15px; cursor: pointer; margin-top: 14px;
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            transition: all 0.15s ease; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+        .btn-google:hover { background: #f8f9fa; border-color: #c8cdd4; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
+        .divider {
+            display: flex; align-items: center; text-align: center;
+            margin: 24px 0 14px; color: var(--konecta-muted); font-size: 12px;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; border-bottom: 1px solid var(--konecta-line);
+        }
+        .divider:not(:empty)::before { margin-right: 10px; }
+        .divider:not(:empty)::after { margin-left: 10px; }
+        .msg-erro {
+            margin-top: 12px; color: #b00000; font-size: 13px;
+            display: none; text-align: left;
+        }
+        .login-hint {
+            margin: 22px 0 4px; color: var(--konecta-muted); font-size: 12px;
+        }
+        .login-domains {
+            margin: 0; color: var(--konecta); font-size: 11px; font-weight: 600;
+        }
+        .link-cadastro {
+            margin-top: 18px; font-size: 13px; color: var(--konecta-muted);
+        }
+        .link-cadastro a {
+            color: var(--konecta); text-decoration: none; font-weight: 600;
+        }
+        .link-cadastro a:hover { text-decoration: underline; }
+        @media (max-width: 480px) {
+            .login-card { padding: 32px 24px; }
+            body { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-logo">
+            <img src="konecta.png" alt="Konecta" class="login-brand">
+            <h1>Qualidade</h1>
+            <p>Painel de Monitoria de Qualidade</p>
+        </div>
+
+        <form id="formLogin">
+            <div class="mb-3">
+                <label for="email" class="form-label">E-mail institucional</label>
+                <input type="email" id="email" class="form-control" placeholder="seu.email@konecta.com" required>
+            </div>
+            <div class="mb-3">
+                <label for="senha" class="form-label">Senha</label>
+                <input type="password" id="senha" class="form-control" placeholder="Sua senha" required>
+            </div>
+            <p class="msg-erro" id="msgErro">E-mail ou senha incorretos. Tente novamente.</p>
+            <button type="submit" class="btn-primary" id="btnEntrar">Entrar</button>
+        </form>
+
+        <button type="button" class="btn-google" id="btnGoogle">
+            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+            </svg>
+            Entrar com Google
+        </button>
+
+        <p class="login-hint">Acesso restrito a contas institucionais</p>
+        <p class="login-domains">@konecta.com · @latam.com · @outsourcing-account.com</p>
+
+        <p class="link-cadastro">
+            <a href="index.html"><i class="bi bi-house-door"></i> Página inicial</a>
+        </p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        import { supabase } from './supabase-client.js';
+        import { signIn, signInWithGoogle, baseUrl, getSession } from './auth.js';
+        import { insertPerfil } from './monitoria-service.js';
+
+        const $ = id => document.getElementById(id);
+        const formLogin = $('formLogin');
+        const msgErro = $('msgErro');
+        const btnEntrar = $('btnEntrar');
+        const btnGoogle = $('btnGoogle');
+
+        function sanitizeRedirect(redirect) {
+            if (!redirect) return '';
+            const r = String(redirect).trim();
+            if (/^javascript:/i.test(r) || /^data:/i.test(r) || /^vbscript:/i.test(r))
+                return '';
+            if (/^(https?:)?\/\//i.test(r)) return '';
+            if (r.includes('\\')) return '';
+            if (!/^[a-zA-Z0-9_-]+\.html$/i.test(r)) return '';
+            return r;
+        }
+
+        function getRedirectUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const redirect = sanitizeRedirect(params.get('redirect'));
+            const base = baseUrl();
+            return redirect ? base + redirect : base + 'qualidade.html';
+        }
+
+        async function ensureProfile(user) {
+            try {
+                const { data, error } = await supabase
+                    .from('perfis')
+                    .select('id')
+                    .eq('id', user.id)
+                    .maybeSingle();
+
+                if (error && error.code !== 'PGRST116') {
+                    throw error;
+                }
+
+                if (!data) {
+                    const meta = user.user_metadata || {};
+                    const nome = meta.full_name || meta.name || meta.user_name ||
+                        (user.email ? user.email.split('@')[0] : 'Usuário');
+
+                    await insertPerfil({
+                        id: user.id,
+                        nome: nome,
+                        email: user.email || '',
+                        cargo: 'monitor'
+                    });
+                    console.log('Perfil criado para:', user.email);
+                }
+            } catch (e) {
+                console.error('Erro ao garantir perfil:', e);
+            }
+        }
+
+        formLogin.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            msgErro.style.display = 'none';
+
+            const email = $('email').value.trim();
+            const senha = $('senha').value;
+
+            const dominiosPermitidos = ['@konecta.com', '@latam.com', '@outsourcing-account.com'];
+            const emailValido = dominiosPermitidos.some(d => email.toLowerCase().endsWith(d));
+
+            if (!emailValido) {
+                msgErro.textContent = 'Use um e-mail institucional (@konecta.com, @latam.com ou @outsourcing-account.com).';
+                msgErro.style.display = 'block';
+                return;
+            }
+
+            btnEntrar.disabled = true;
+            btnEntrar.textContent = 'Entrando...';
+
+            try {
+                const ok = await signIn(email, senha);
+                if (ok) {
+                    const user = await getSession();
+                    if (user) {
+                        await ensureProfile(user);
+                    }
+                    window.location.href = getRedirectUrl();
+                } else {
+                    msgErro.textContent = 'E-mail ou senha incorretos. Tente novamente.';
+                    msgErro.style.display = 'block';
+                }
+            } catch (err) {
+                msgErro.textContent = 'Erro ao entrar: ' + err.message;
+                msgErro.style.display = 'block';
+            } finally {
+                btnEntrar.disabled = false;
+                btnEntrar.textContent = 'Entrar';
+            }
+        });
+
+        btnGoogle.addEventListener('click', async () => {
+            btnGoogle.disabled = true;
+            btnGoogle.textContent = 'Redirecionando...';
+            try {
+                const redirectTo = getRedirectUrl();
+                await signInWithGoogle(redirectTo);
+            } catch (err) {
+                console.error('Erro no login com Google:', err);
+                btnGoogle.disabled = false;
+                btnGoogle.textContent = 'Entrar com Google';
+            }
+        });
+
+        (async () => {
+            const usuario = await getSession();
+            if (usuario) {
+                await ensureProfile(usuario);
+                window.location.href = getRedirectUrl();
+            }
+        })();
+    </script>
+</body>
+</html>

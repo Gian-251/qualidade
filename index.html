@@ -10,6 +10,7 @@
     <title>Gerador de Reports | Qualidade</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <link rel="stylesheet" href="menu.css">
     <style>
         :root { --navy: #2800C8; --blue: #7c5cff; --red: #b00000; --xmas-green: #146b3a; --xmas-gold: #d4a017; --xmas-crimson: #9e1b24; --bg: #f4f3fa; --ink: #182330; --line: #d8e0e8 }
@@ -841,6 +842,10 @@
                 const fullBody = getReportText();
                 // O Gmail trunca URLs longas: envia um corpo enxuto e copia o texto completo.
                 const shortBody = fullBody.slice(0, 1500);
+                const jpg = await capturarReportJpg();
+                if (jpg) {
+                    shortBody += '\n\n--- Imagem do Report (JPG) ---\n' + jpg;
+                }
 
                 // Remetente fixo na conta Konecta (@konecta.com) — nunca @outsourcing-account.com.
                 // Permite ajuste por usuário via localStorage.gmailAuthuser; senão usa o padrão do config.js.
@@ -874,8 +879,25 @@
 
         /* ===== Delegação de report para outro monitor (@konecta.com) ===== */
         async function getCurrentUserForForward() {
-            const { getSession } = await import('./auth.js');
-            return getSession();
+            const { getSession, getProfile } = await import('./auth.js');
+            const user = await getSession();
+            if (!user) return null;
+
+            // Garante que o perfil existe na tabela perfis (FK para reportes_delegados / reports_enviados)
+            let profile = await getProfile();
+            if (!profile) {
+                const { insertPerfil } = await import('./monitoria-service.js');
+                const meta = user.user_metadata || {};
+                const nome = meta.full_name || meta.name || meta.user_name ||
+                    (user.email ? user.email.split('@')[0] : 'Usuário');
+                profile = await insertPerfil({
+                    id: user.id,
+                    nome: nome,
+                    email: user.email || '',
+                    cargo: 'monitor'
+                });
+            }
+            return { ...user, profileId: profile.id };
         }
 
         function buildReportSubject() {
@@ -883,6 +905,23 @@
             const rk = $('rbp').textContent.trim() || $('bp').value.trim();
             const data = $('rdate').textContent.trim() || $('date').value.trim();
             return `Report Qualidade — ${agente} (${rk}) — ${data}`;
+        }
+
+        async function capturarReportJpg() {
+            try {
+                const reportEl = document.getElementById('report');
+                if (!reportEl) return null;
+                const canvas = await window.html2canvas(reportEl, {
+                    backgroundColor: '#ffffff',
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                });
+                return canvas.toDataURL('image/jpeg', 0.9);
+            } catch (e) {
+                console.error('Erro ao capturar JPG do report:', e);
+                return null;
+            }
         }
 
         $('forwardDelegar').onclick = async () => {
@@ -893,8 +932,12 @@
 
                 const to = parseEmails($('paraEmails').value);
                 const fullBody = getReportText();
+                const jpg = await capturarReportJpg();
+                const corpoComImagem = jpg
+                    ? fullBody + '\n\n[IMAGEM_REPORT_JPG_DATA_URL]' + jpg
+                    : fullBody;
                 await insertReporteDelegado({
-                    solicitante_id: user.id,
+                    solicitante_id: user.profileId,
                     solicitante_nome: (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || user.email,
                     solicitante_email: user.email,
                     agente: $('ragent').textContent.trim() || $('agent').value.trim(),
@@ -904,7 +947,7 @@
                     assunto: buildReportSubject(),
                     callid: $('rcallid').textContent.trim() || $('callid').value.trim(),
                     destinatarios: to.map(email => ({ email })),
-                    corpo: fullBody
+                    corpo: corpoComImagem
                 });
                 alert('Report enviado para a fila. Um monitor com e-mail @konecta.com vai encaminhá-lo pelo Gmail.');
             } catch (err) {
@@ -956,19 +999,25 @@
 
                 const gmailOverride = localStorage.getItem('gmailAuthuser');
                 const authuser = (gmailOverride !== null && !isNaN(Number(gmailOverride))) ? Number(gmailOverride) : GMAIL_AUTHUSER;
+                let corpoEmail = (d.corpo || '').slice(0, 1500);
+                // Extrai e anexa a imagem JPG se houver
+                const jpgMatch = d.corpo ? d.corpo.match(/\[IMAGEM_REPORT_JPG_DATA_URL\](.+)/s) : null;
+                if (jpgMatch) {
+                    corpoEmail += '\n\n--- Imagem do Report anexada (JPG) ---\n' + jpgMatch[1];
+                }
                 openGmailCompose({
                     to: (d.destinatarios || []).map(x => x.email),
                     subject: d.assunto || 'Report Qualidade',
-                    body: (d.corpo || '').slice(0, 1500),
+                    body: corpoEmail,
                     authuser
                 });
                 try { await navigator.clipboard.writeText(d.corpo || ''); } catch (e) {}
-                await marcarDelegadoEnviado(id, user ? user.id : null);
+                await marcarDelegadoEnviado(id, user ? user.profileId : null);
 
                 // Contabiliza apenas para o monitor que enviou (e não para quem delegou)
                 if (user) {
                     await insertReport({
-                        monitor_id: user.id,
+                        monitor_id: user.profileId,
                         monitor_nome: (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || user.email,
                         monitor_email: user.email,
                         agente: d.agente || '',

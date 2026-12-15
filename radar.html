@@ -1613,6 +1613,56 @@
         });
       });
 
+      function applySavedState(data) {
+        if (!data || typeof data !== 'object' || !Array.isArray(data.values)) return false;
+
+        if (data.richText && typeof data.richText === 'object' && !Array.isArray(data.richText)) {
+          richEditors.forEach((editor) => {
+            const html = data.richText[editor.dataset.richEditor];
+            if (typeof html === 'string') editor.innerHTML = html;
+          });
+        }
+        editableLeaves.forEach((element, index) => {
+          if (typeof data.values[index] === 'string') element.textContent = data.values[index];
+        });
+        Object.keys(sparklineSeries).forEach((id) => {
+          const points = data.sparklineSeries?.[id];
+          if (Array.isArray(points) && points.length >= 2 && points.every(Number.isFinite)) {
+            sparklineSeries[id] = points;
+          }
+        });
+        if (Array.isArray(data.offenders)) {
+          renderOffenderRows(data.offenders
+            .filter((row) => row && typeof row.name === 'string' && typeof row.count === 'string')
+            .map((row) => ({
+              name: row.name,
+              count: row.count,
+              percentage: typeof row.percentage === 'string' ? row.percentage : '0'
+            })));
+        }
+        if (Array.isArray(data.investigations)) {
+          renderInvestigationRows(data.investigations
+            .filter((row) => Array.isArray(row) && row.length === 8 && row.every((value) => typeof value === 'string')));
+        }
+        extraBlocks.splice(0).forEach((block) => {
+          block.chart?.destroy();
+          block.card?.remove();
+        });
+        if (Array.isArray(data.extraBlocks)) {
+          data.extraBlocks.forEach((rows) => {
+            if (Array.isArray(rows)) createOffenderBlock(rows.filter((row) => row && row.name));
+          });
+        }
+        syncSeriesInputs();
+        updateCharts();
+        return true;
+      }
+
+      window.__radarState = {
+        getData: collectData,
+        setData: applySavedState
+      };
+
       updateCharts();
     });
 
@@ -1702,17 +1752,24 @@
         }
       };
 
-      // Carrega do Supabase: se houver dados salvos e o navegador estiver vazio, restaura
+      // O banco é a fonte dos dados salvos. Se existir registro do usuário, ele substitui o localStorage.
       try {
-        const saved = await loadRadarOportunidades(user.id);
-        const local = localStorage.getItem('radarOportunidades.v2');
-        if (saved && Object.keys(saved || {}).length && !local) {
-          localStorage.setItem('radarOportunidades.v2', JSON.stringify(saved));
-          console.log('Radar restaurado do Supabase; recarregando...');
-          location.reload();
+        const savedFromServer = await loadRadarOportunidades(user.id);
+        const status = document.getElementById('saveStatus');
+        if (savedFromServer && window.__radarState?.setData(savedFromServer)) {
+          try {
+            localStorage.setItem('radarOportunidades.v2', JSON.stringify(window.__radarState.getData()));
+          } catch (storageError) {
+            console.warn('Não foi possível espelhar o radar no navegador:', storageError);
+          }
+          if (status) status.textContent = 'Dados carregados do banco de dados';
+        } else if (status && !status.textContent) {
+          status.textContent = 'Nenhum dado encontrado no banco';
         }
       } catch (e) {
         console.error('Erro ao carregar radar do Supabase:', e);
+        const status = document.getElementById('saveStatus');
+        if (status) status.textContent = 'Erro ao carregar do banco';
       }
     }
   </script>

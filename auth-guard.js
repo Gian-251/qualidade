@@ -15,5 +15,5 @@ if (!emailPermitido) {
     // Descobre a página atual (ex: "radar.html") para voltar depois do login
     const paginaAtual = window.location.pathname.split('/').pop() || 'qualidade.html';
     // Redireciona para a tela de login levando o destino original
-    window.location.href = `qualidade.html?redirect=${encodeURIComponent(paginaAtual)}`;
+    window.location.href = `login.html?redirect=${encodeURIComponent(paginaAtual)}`;
 }
