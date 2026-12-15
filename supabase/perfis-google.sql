@@ -71,13 +71,16 @@ BEGIN
         RAISE EXCEPTION 'Apenas o admin pode listar usuários.';
     END IF;
 
+    -- Casts explícitos: auth.users.email é varchar(255) e u.id é uuid,
+    -- sem ::text/::uuid o RETURN QUERY falha com
+    -- "structure of query does not match function result type".
     RETURN QUERY
-    SELECT u.id,
-           COALESCE(p.nome, NULLIF(TRIM(u.raw_user_meta_data->>'full_name'), ''), split_part(u.email, '@', 1)) AS nome,
-           u.email AS email,
-           COALESCE(p.cargo, 'monitor') AS cargo,
-           COALESCE(p.criado_em, u.created_at) AS criado_em,
-           (p.id IS NOT NULL) AS tem_perfil
+    SELECT u.id::uuid,
+           COALESCE(p.nome, NULLIF(TRIM(u.raw_user_meta_data->>'full_name'), ''), split_part(u.email, '@', 1))::text AS nome,
+           u.email::text AS email,
+           COALESCE(p.cargo, 'monitor')::text AS cargo,
+           COALESCE(p.criado_em, u.created_at)::timestamptz AS criado_em,
+           (p.id IS NOT NULL)::boolean AS tem_perfil
     FROM auth.users u
     LEFT JOIN perfis p ON p.id = u.id
     ORDER BY 2;
@@ -107,7 +110,7 @@ BEGIN
     END IF;
 
     IF p_id IS NULL THEN
-        SELECT u.id, u.email INTO v_id, v_email
+        SELECT u.id::uuid, u.email::text INTO v_id, v_email
         FROM auth.users u
         WHERE lower(u.email) = lower(p_email);
         IF v_id IS NULL THEN
@@ -115,20 +118,22 @@ BEGIN
         END IF;
     ELSE
         v_id := p_id;
-        SELECT u.email INTO v_email FROM auth.users u WHERE u.id = v_id;
+        SELECT u.email::text INTO v_email FROM auth.users u WHERE u.id = v_id;
     END IF;
 
     INSERT INTO perfis (id, nome, email, cargo)
     VALUES (
         v_id,
-        COALESCE(NULLIF(TRIM(p_nome), ''), split_part(COALESCE(v_email, p_email, ''), '@', 1)),
-        lower(COALESCE(v_email, p_email)),
+        COALESCE(NULLIF(TRIM(p_nome), ''), split_part(COALESCE(v_email, p_email, ''), '@', 1))::text,
+        lower(COALESCE(v_email, p_email))::text,
         p_cargo
     )
     ON CONFLICT (id) DO UPDATE
         SET nome = EXCLUDED.nome, email = EXCLUDED.email, cargo = EXCLUDED.cargo
     RETURNING * INTO v_row;
-    RETURN v_row;
+    -- RETURN NEXT (e não RETURN v_row): com RETURNS SETOF, "RETURN v_row"
+    -- encerra sem devolver linha e o front recebe null.
+    RETURN NEXT v_row;
 END;
 $$;
 
