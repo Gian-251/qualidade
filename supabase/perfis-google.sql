@@ -5,9 +5,31 @@
 -- ============================================================
 
 -- ------------------------------------------------------------
--- Domínio do e-mail não é barreira de segurança (login Google + RLS controlam).
--- Remove a restrição antiga que bloqueava logins @gmail.com no seed abaixo.
+-- Somente e-mails institucionais podem se registrar/logar:
+-- @konecta.com, @latam.com e @outsourcing-account.com.
+-- Barreira no BANCO: trigger em auth.users + CHECK em perfis.
+-- ------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.bloquear_email_fora_dominio()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+DECLARE v_email text;
+BEGIN
+    v_email := lower(coalesce(NEW.email, ''));
+    IF v_email <> '' AND v_email !~ '@(konecta\.com|latam\.com|outsourcing-account\.com)$' THEN
+        RAISE EXCEPTION 'E-mail institucional obrigatório: use @konecta.com, @latam.com ou @outsourcing-account.com.';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_dominio_email ON auth.users;
+CREATE TRIGGER trg_dominio_email
+    BEFORE INSERT OR UPDATE OF email ON auth.users
+    FOR EACH ROW EXECUTE FUNCTION public.bloquear_email_fora_dominio();
+
 ALTER TABLE perfis DROP CONSTRAINT IF EXISTS chk_email_dominio_permitido;
+ALTER TABLE perfis ADD CONSTRAINT chk_email_dominio_permitido
+    CHECK (lower(email) ~ '@(konecta\.com|latam\.com|outsourcing-account\.com)$');
 
 -- Migração: garante a coluna email em perfis e preenche com o
 -- e-mail real de cada login (auth.users). Instalações antigas
@@ -172,4 +194,5 @@ SELECT u.id,
 FROM auth.users u
 LEFT JOIN perfis p ON p.id = u.id
 WHERE p.id IS NULL
+  AND lower(u.email) ~ '@(konecta\.com|latam\.com|outsourcing-account\.com)$'
 ON CONFLICT DO NOTHING;

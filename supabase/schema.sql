@@ -2,7 +2,8 @@
 CREATE TABLE perfis (
     id UUID PRIMARY KEY REFERENCES auth.users(id),
     nome TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
+    email TEXT NOT NULL UNIQUE
+        CHECK (lower(email) ~ '@(konecta\.com|latam\.com|outsourcing-account\.com)$'),
     cargo TEXT NOT NULL CHECK (cargo IN ('monitor', 'analista', 'supervisor', 'admin')),
     criado_em TIMESTAMPTZ DEFAULT now()
 );

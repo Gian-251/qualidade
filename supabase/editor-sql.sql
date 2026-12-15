@@ -2,7 +2,8 @@
 -- SQL EDITOR - Supabase: Tabela qualidade + Perfis
 -- Projeto: qualidade | Qualidade
 -- Cargos: monitor, analista, supervisor, admin
--- Login controlado pelo Google OAuth + RLS (domínio do e-mail não é barreira).
+-- Login restrito a @konecta.com, @latam.com e @outsourcing-account.com
+-- (trigger em auth.users + CHECK em perfis; o front do login.html valida igual).
 -- Políticas de perfis e exclusão da base npslea ficam em perfis-google.sql /
 -- schema-npsxlea.sql; este script é a base idempotente das tabelas.
 -- ============================================================
@@ -19,11 +20,29 @@ CREATE TABLE IF NOT EXISTS perfis (
     criado_em TIMESTAMPTZ DEFAULT now()
 );
 
--- Migração: domínio de e-mail NÃO é barreira de segurança (login Google + RLS
--- controlam o acesso). Logins @gmail.com são válidos; restrição antiga removida.
-ALTER TABLE perfis DROP CONSTRAINT IF EXISTS chk_email_dominio_permitido;
+-- 2.0) Domínio permitido: somente @konecta.com, @latam.com e @outsourcing-account.com
+-- conseguem se registrar/logar (trigger bloqueia no auth.users) e entrar em perfis.
+CREATE OR REPLACE FUNCTION public.bloquear_email_fora_dominio()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+DECLARE v_email text;
+BEGIN
+    v_email := lower(coalesce(NEW.email, ''));
+    IF v_email <> '' AND v_email !~ '@(konecta\.com|latam\.com|outsourcing-account\.com)$' THEN
+        RAISE EXCEPTION 'E-mail institucional obrigatório: use @konecta.com, @latam.com ou @outsourcing-account.com.';
+    END IF;
+    RETURN NEW;
+END;
+$$;
 
--- Migração: garante a coluna email em perfis e preenche com o
+DROP TRIGGER IF EXISTS trg_dominio_email ON auth.users;
+CREATE TRIGGER trg_dominio_email
+    BEFORE INSERT OR UPDATE OF email ON auth.users
+    FOR EACH ROW EXECUTE FUNCTION public.bloquear_email_fora_dominio();
+
+ALTER TABLE perfis DROP CONSTRAINT IF EXISTS chk_email_dominio_permitido;
+ALTER TABLE perfis ADD CONSTRAINT chk_email_dominio_permitido
+    CHECK (lower(email) ~ '@(konecta\.com|latam\.com|outsourcing-account\.com)$');
 
 -- 2.0b) Migração: coluna email em perfis (instalações antigas não a têm).
 -- As RPCs de gestão de usuários (perfis-google.sql) gravam/lêem esse campo.
