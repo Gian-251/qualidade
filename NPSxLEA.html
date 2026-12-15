@@ -362,6 +362,7 @@
         fMon = "",
         reportMode = false,
         admin = true,
+        cargo = "",
         form = {},
         base = "";
       const say = (m) => {
@@ -1357,6 +1358,13 @@
             nc,
             tipo,
             addc,
+            // Excluir TODA a base: exclusivo do cargo admin (dupla confirmação).
+            cargo === "admin"
+              ? twice(
+                  h("button", {}, "Excluir toda a base"),
+                  excluirBase,
+                )
+              : null,
           ),
           h(
             "div",
@@ -1529,6 +1537,27 @@
           say("Falha na importação: " + (e.message || e.code));
         }
       }
+      // Exclui TODOS os casos da base — exclusivo do cargo admin (confirmado no clique duplo).
+      async function excluirBase() {
+        if (cargo !== "admin")
+          return say("Apenas o admin pode excluir toda a base.");
+        say("Excluindo a base (" + rows.length + " casos)…");
+        try {
+          // Passa sempre pela RPC npslea_excluir_base_admin: mesmo que o
+          // botão seja reproduzido fora da tela, o banco só apaga para admin.
+          const { data, error } = await supabase.rpc("npslea_excluir_base_admin");
+          if (error) throw error;
+          sel = null;
+          page = 0;
+          flt = {};
+          busca = "";
+          de = ate = "";
+          say("Base excluída. Importe a planilha novamente quando quiser.");
+        } catch (e) {
+          say("Não foi possível excluir a base: " + (e.message || e.code));
+        }
+      }
+
       async function exportar() {
         if (!dl) return say("Download indisponível nesta visualização.");
         const wb = XLSX.utils.book_new();
@@ -1576,9 +1605,11 @@
           if (nome.value) localStorage.setItem("nome", nome.value);
         } catch (e) {}
 
-        // Cargo: supervisores e admin veem a aba "Analista / Supervisor"
+        // Cargo: analistas, supervisores e admin veem a aba "Analista / Supervisor".
+        // O botão "Excluir toda a base" aparece apenas para cargo admin.
         const profile = await getProfile();
-        admin = profile ? ["supervisor", "admin"].includes(profile.cargo) : false;
+        cargo = (profile && profile.cargo) || "";
+        admin = ["analista", "supervisor", "admin"].includes(cargo);
 
         db = createDbAdapter();
         room = createRoomAdapter(() => me);
@@ -1597,7 +1628,7 @@
             say(
               rows.length
                 ? ""
-                : 'Base vazia. O supervisor deve abrir "Analista / Supervisor" e importar a planilha.',
+                : 'Base vazia. Um analista/supervisor/admin deve abrir "Analista / Supervisor" e importar a planilha.',
             );
             remote();
           });

@@ -12,18 +12,79 @@ CREATE TABLE IF NOT EXISTS perfis (
     id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     nome TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
-    cargo TEXT NOT NULL CHECK (cargo IN ('monitor', 'supervisor', 'admin')),
+    cargo TEXT NOT NULL CHECK (cargo IN ('monitor', 'analista', 'supervisor', 'admin')),
     criado_em TIMESTAMPTZ DEFAULT now()
 );
 
--- Restrição: apenas e-mails dos domínios permitidos
-ALTER TABLE perfis
-ADD CONSTRAINT chk_email_dominio_permitido
-CHECK (
-    email ILIKE '%@outsourcing-account.com'
-    OR email ILIKE '%@konecta.com'
-    OR email ILIKE '%@latam.com'
-);
+-- Restrição: apenas e-mails dos domínios permitidos (ignora se já existir)
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'chk_email_dominio_permitido'
+    ) THEN
+        ALTER TABLE perfis
+        ADD CONSTRAINT chk_email_dominio_permitido
+        CHECK (
+            email ILIKE '%@outsourcing-account.com'
+            OR email ILIKE '%@konecta.com'
+            OR email ILIKE '%@latam.com'
+        );
+    END IF;
+END
+$$;
+
+-- 2.1) Migração: inclui o cargo 'analista' (aba Analista / Supervisor no NPSxLEA)
+-- Remove o CHECK antigo de cargo (nome gerado automaticamente) e recria permitindo 'analista'.
+DO $$
+DECLARE
+    rec record;
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'chk_perfis_cargo'
+          AND conrelid = 'public.perfis'::regclass
+    ) THEN
+        FOR rec IN
+            SELECT conname
+            FROM pg_constraint
+            WHERE conrelid = 'public.perfis'::regclass
+              AND contype = 'c'
+              AND pg_get_constraintdef(oid) ILIKE '%cargo%'
+        LOOP
+            EXECUTE format('ALTER TABLE public.perfis DROP CONSTRAINT %I', rec.conname);
+        END LOOP;
+        ALTER TABLE public.perfis
+            ADD CONSTRAINT chk_perfis_cargo
+            CHECK (cargo IN ('monitor', 'analista', 'supervisor', 'admin'));
+    END IF;
+END
+$$;
+
+-- 2.2) RPC exclusiva do admin para excluir TODA a base NPS x LEA.
+-- O botão "Excluir toda a base" no NPSxLEA.html só executa por aqui.
+CREATE OR REPLACE FUNCTION public.npslea_excluir_base_admin()
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    apagados integer;
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM perfis WHERE perfis.id = auth.uid() AND perfis.cargo = 'admin'
+    ) THEN
+        RAISE EXCEPTION 'Apenas o admin pode excluir toda a base.';
+    END IF;
+
+    DELETE FROM npslea_casos;
+    GET DIAGNOSTICS apagados = ROW_COUNT;
+    RETURN apagados;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.npslea_excluir_base_admin() TO authenticated;
 
 -- 3) Tabela qualidade (conforme sua URL: /rest/v1/qualidade)
 CREATE TABLE IF NOT EXISTS qualidade (
@@ -45,14 +106,19 @@ ALTER TABLE qualidade ENABLE ROW LEVEL SECURITY;
 
 -- 5) Políticas RLS: apenas usuários autenticados com e-mail nos domínios permitidos
 -- perfis: leitura/escrita apenas para o próprio perfil (autenticado)
+DROP POLICY IF EXISTS "perfis_autenticado_proprio" ON perfis;
 CREATE POLICY "perfis_autenticado_proprio" ON perfis
 FOR ALL
-USING (auth.uid() = id);
+TO authenticated
+USING ((select auth.uid()) = id)
+WITH CHECK ((select auth.uid()) = id);
 
 -- qualidade: monitor só acessa suas próprias monitorias
+DROP POLICY IF EXISTS "qualidade_monitor_proprio" ON qualidade;
 CREATE POLICY "qualidade_monitor_proprio" ON qualidade
 FOR ALL
-USING (auth.uid() = monitor_id);
+USING ((select auth.uid()) = monitor_id)
+WITH CHECK ((select auth.uid()) = monitor_id);
 
 -- qualidade: supervisor e admin veem tudo (opcional, descomente se quiser)
 -- CREATE POLICY "qualidade_supervisor_admin_tudo" ON qualidade
@@ -65,7 +131,7 @@ USING (auth.uid() = monitor_id);
 --     )
 -- );
 
--- 6) Índices para performance
+-- 6) Índices para performance (ignoram os já existentes)
 CREATE INDEX IF NOT EXISTS idx_qualidade_monitor_id ON qualidade(monitor_id);
 CREATE INDEX IF NOT EXISTS idx_qualidade_criado_em ON qualidade(criado_em);
 CREATE INDEX IF NOT EXISTS idx_qualidade_protocolo ON qualidade(protocolo_atendimento);

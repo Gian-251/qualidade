@@ -2,7 +2,7 @@
 CREATE TABLE perfis (
     id UUID PRIMARY KEY REFERENCES auth.users(id),
     nome TEXT NOT NULL,
-    cargo TEXT NOT NULL CHECK (cargo IN ('monitor', 'supervisor', 'admin')),
+    cargo TEXT NOT NULL CHECK (cargo IN ('monitor', 'analista', 'supervisor', 'admin')),
     criado_em TIMESTAMPTZ DEFAULT now()
 );
 

@@ -6,7 +6,7 @@
 -- ============================================================
 
 INSERT INTO perfis (id, nome, email, cargo, criado_em)
-SELECT u.id, v.nome, v.email, 'monitor', now()
+SELECT u.id, v.nome, v.email, 'analista', now()
 FROM (VALUES
     ('carolinapaiva.konecta@outsourcing-account.com',  'Carolina Paiva'),
     ('joaopavani.konecta@outsourcing-account.com',     'João Pavani'),
@@ -15,7 +15,7 @@ FROM (VALUES
 ) AS v(email, nome)
 JOIN auth.users u ON u.email = v.email
 ON CONFLICT (email) DO UPDATE
-    SET cargo = 'monitor', nome = EXCLUDED.nome;
+    SET cargo = 'analista', nome = EXCLUDED.nome;
 
 -- Conferir:
 SELECT p.email, p.nome, p.cargo FROM perfis p

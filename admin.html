@@ -108,6 +108,11 @@
             color: #fff
         }
 
+        .badge-analista {
+            background: #e08a00;
+            color: #fff
+        }
+
         .badge-supervisor {
             background: #5b3fd6;
             color: #fff
@@ -142,15 +147,16 @@
             max-width: 200px
         }
     </style>
+</head>
 <body>
     <div class="page-content">
         <header class="topbar" style="background:var(--latam-blue); color:#fff; padding:20px 28px; border-bottom:4px solid var(--latam-red); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
             <div>
                 <h1 style="margin:0; font-size:22px">👥 Admin - Gestão de Usuários</h1>
-                <p style="margin:4px 0 0; opacity:.9">Cadastro e edição de monitores, supervisores e admins</p>
+                <p style="margin:4px 0 0; opacity:.9">Cadastro e edição de monitores, analistas, supervisores e admins</p>
             </div>
             <div class="d-flex align-items-center gap-2" id="userInfo" style="display:none;">
-                <span style="opacity:.9">Logado como: <strong id="userEmail"></strong></span>
+                <span style="opacity:.9">Logado como: <strong id="loggedUserEmail"></strong></span>
                 <button class="btn btn-sm btn-danger" id="btnLogoutNav"><i class="bi bi-box-arrow-right"></i> Sair</button>
             </div>
         </header>
@@ -171,6 +177,7 @@
                                 <th>Nome</th>
                                 <th>E-mail</th>
                                 <th>Cargo</th>
+                                <th>Cadastrado em</th>
                                 <th>ID</th>
                                 <th>Ações</th>
                             </tr>
@@ -209,12 +216,14 @@
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">E-mail institucional</label>
-                                <input type="email" class="form-control" id="userEmail" required
+                                <input type="email" class="form-control" id="userEmailInput" required
                                     placeholder="usuario@konecta.com">
+                            </div>
                             <div class="mb-3">
                                 <label class="form-label">Cargo</label>
                                 <select class="form-select cargo-select" id="userCargo" required>
                                     <option value="monitor">Monitor</option>
+                                    <option value="analista">Analista</option>
                                     <option value="supervisor">Supervisor</option>
                                     <option value="admin">Admin</option>
                                 </select>
@@ -252,15 +261,21 @@
         let currentProfile = null;
 
         const toastEl = document.getElementById('toast');
-        function showToast(message, type = 'success') {
+        function showToast(message) {
             toastEl.textContent = message;
-            toastEl.className = `toast align-items-center text-bg-${type === 'success' ? 'success' : 'danger'} border-0`;
-            toastEl.style.position = 'fixed';
-            toastEl.style.bottom = '20px';
-            toastEl.style.right = '20px';
-            toastEl.style.zIndex = '9999';
-            const bsToast = new bootstrap.Toast(toastEl, { delay: 3000 });
-            bsToast.show();
+            toastEl.classList.add('show');
+            window.clearTimeout(showToast.timer);
+            showToast.timer = window.setTimeout(() => toastEl.classList.remove('show'), 3500);
+        }
+
+        function formatDate(value) {
+            if (!value) return '—';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '—';
+            return new Intl.DateTimeFormat('pt-BR', {
+                dateStyle: 'short',
+                timeStyle: 'short'
+            }).format(date);
         }
 
         async function init() {
@@ -280,7 +295,7 @@
             document.getElementById('accessDeniedSection').style.display = 'none';
             document.getElementById('adminSection').style.display = 'block';
             document.getElementById('userInfo').style.display = 'flex';
-            document.getElementById('userEmail').textContent = currentUser.email;
+            document.getElementById('loggedUserEmail').textContent = currentUser.email;
 
             document.getElementById('btnLogoutNav').onclick = async () => {
                 await signOut();
@@ -299,11 +314,27 @@
             try {
                 const perfis = await fetchPerfis();
                 const tbody = document.getElementById('usersTableBody');
-                tbody.innerHTML = '';
+                tbody.replaceChildren();
+
+                if (!perfis.length) {
+                    const empty = document.createElement('tr');
+                    const cell = document.createElement('td');
+                    cell.colSpan = 6;
+                    cell.className = 'text-center text-muted';
+                    cell.textContent = 'Nenhum login cadastrado em perfis.';
+                    empty.appendChild(cell);
+                    tbody.appendChild(empty);
+                    return;
+                }
 
                 perfis.forEach(p => {
-                    const cargoClass = p.cargo === 'admin' ? 'badge-admin' : p.cargo === 'supervisor' ? 'badge-supervisor' : 'badge-monitor';
-                    const cargoLabel = p.cargo === 'admin' ? 'Admin' : p.cargo === 'supervisor' ? 'Supervisor' : 'Monitor';
+                    const cargos = {
+                        admin: ['badge-admin', 'Admin'],
+                        analista: ['badge-analista', 'Analista'],
+                        supervisor: ['badge-supervisor', 'Supervisor'],
+                        monitor: ['badge-monitor', 'Monitor']
+                    };
+                    const [cargoClass, cargoLabel] = cargos[p.cargo] || cargos.monitor;
 
                     const tr = document.createElement('tr');
 
@@ -318,6 +349,10 @@
                     spanCargo.className = 'badge ' + cargoClass;
                     spanCargo.textContent = cargoLabel;
                     tdCargo.appendChild(spanCargo);
+
+                    const tdCriado = document.createElement('td');
+                    tdCriado.className = 'text-nowrap';
+                    tdCriado.textContent = formatDate(p.criado_em);
 
                     const tdId = document.createElement('td');
                     tdId.className = 'text-muted small';
@@ -342,18 +377,19 @@
                     tr.appendChild(tdNome);
                     tr.appendChild(tdEmail);
                     tr.appendChild(tdCargo);
+                    tr.appendChild(tdCriado);
                     tr.appendChild(tdId);
                     tr.appendChild(tdAcoes);
                     tbody.appendChild(tr);
                 });
             } catch (err) {
-                showToast('Erro ao carregar usuários: ' + err.message, 'danger');
+                showToast('Erro ao carregar usuários: ' + (err.message || 'falha na consulta'));
             }
         }
 window.editUser = function (id, nome, email, cargo) {
             document.getElementById('userId').value = id;
             document.getElementById('userNome').value = nome;
-            document.getElementById('userEmail').value = email;
+            document.getElementById('userEmailInput').value = email;
             document.getElementById('userCargo').value = cargo;
             document.getElementById('userModalTitle').textContent = 'Editar Usuário';
             document.getElementById('passwordField').style.display = 'none';
@@ -368,7 +404,7 @@ window.editUser = function (id, nome, email, cargo) {
                 showToast('Usuário excluído com sucesso');
                 loadUsers();
             } catch (err) {
-                showToast('Erro ao excluir: ' + err.message, 'danger');
+                showToast('Erro ao excluir: ' + (err.message || 'falha ao excluir'));
             }
         };
 
@@ -384,7 +420,7 @@ window.editUser = function (id, nome, email, cargo) {
         async function saveUser() {
             const id = document.getElementById('userId').value;
             const nome = document.getElementById('userNome').value;
-            const email = document.getElementById('userEmail').value;
+            const email = document.getElementById('userEmailInput').value.trim();
             const cargo = document.getElementById('userCargo').value;
 
             try {
@@ -398,7 +434,7 @@ window.editUser = function (id, nome, email, cargo) {
                 userModalInstance.hide();
                 loadUsers();
             } catch (err) {
-                showToast('Erro ao salvar: ' + err.message, 'danger');
+                showToast('Erro ao salvar: ' + (err.message || 'falha ao salvar'));
             }
         }
 
