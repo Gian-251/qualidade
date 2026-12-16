@@ -480,7 +480,7 @@
           img.title = nm;
           img.width = 26;
           img.height = 26;
-          img.style.borderRadius = "50%;
+          img.style.borderRadius = "50%";
           img.style.objectFit = "cover";
           img.style.background = "#fff";
           img.style.border = "2px solid var(--sf, #fff)";
@@ -526,7 +526,7 @@
         lista.slice(0, maxAvatars).forEach((p) => stack.append(avatarNode(p.presence, true)));
         if (lista.length > maxAvatars) {
           const more = document.createElement("small");
-          more.style.color = var(--mu);
+          more.style.color = "var(--mu)";
           more.style.fontSize = "11px";
           more.textContent = `+${lista.length - maxAvatars} mais`;
           stack.append(more);
@@ -560,7 +560,7 @@
         // Se há mais, mostrar pequeno indicador
         if (lista.length > maxVisible) {
           const indicator = document.createElement("small");
-          indicator.style.color = var(--mu);
+          indicator.style.color = "var(--mu)";
           indicator.textContent = `+${lista.length - maxVisible} mais`;
           el.append(indicator);
         }
@@ -728,7 +728,7 @@
                 ? h("div", {}, h("small", {}, "Feito por " + val(r, cWho())))
                 : null,
             // Mostrar quantos monitores estão neste caso
-            h("small", { style: { marginLeft: "8px", color: "--mu" } }, avatarInfo),
+            h("small", { style: "margin-left:8px;color:var(--mu)" }, avatarInfo),
           );
           b.onclick = () => open(r.id);
           box.append(b);
