@@ -233,6 +233,58 @@
         white-space: pre-wrap;
         min-height: 20px;
       }
+      /* Presença estilo Google Planilhas: pilha de avatares */
+      #crew {
+        display: flex;
+        align-items: center;
+        padding-left: 6px;
+      }
+      #crew > * + *,
+      .crew .stack > * + * {
+        margin-left: -8px;
+      }
+      .crew img,
+      #crew img {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #fff;
+        border: 2px solid var(--sf, #fff);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      }
+      .av-init {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        color: #2800C8;
+        font-weight: 700;
+        font-size: 12px;
+        border: 2px solid var(--sf, #fff);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      }
+      .crew {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin: 0 0 10px;
+      }
+      .crew .stack {
+        display: flex;
+      }
+      .crew .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #2ecc71;
+        display: inline-block;
+        flex: none;
+      }
       .graf {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
@@ -326,7 +378,7 @@
   <body>
     <header>
       <h1>Monitoria de detratores NPS x LEA</h1>
-      <small id="on"></small>
+      <small id="on"></small><span id="crew" aria-label="Monitores online agora"></span>
       <input id="nome" placeholder="Seu nome (monitor)" aria-label="Seu nome" />
       <button id="tm">Monitor</button
       ><button id="ta">Analista / Supervisor</button>
@@ -410,6 +462,109 @@
         img.style.boxShadow = "0 0 0 2px #fff";
         return img;
       };
+      // Avatar circular: foto do agente/operador ou iniciais.
+      // pr = presença do usuário (pode ter avatar_url do agente ou foto do Google)
+      const avatarNode = (pr, showAgentPhoto = true) => {
+        const nm = (pr && (pr.nome || pr.name)) || "";
+        // Priority: agent photo from Supabase, then Google picture, then initials
+        let url = "";
+        if (showAgentPhoto && pr && pr.avatar_url) {
+          url = pr.avatar_url;  // Foto do agente (operador)
+        } else if (pr && pr.avatar) {
+          url = pr.avatar;  // Foto do Google do monitor
+        }
+        if (url) {
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = nm;
+          img.title = nm;
+          img.width = 26;
+          img.height = 26;
+          img.style.borderRadius = "50%;
+          img.style.objectFit = "cover";
+          img.style.background = "#fff";
+          img.style.border = "2px solid var(--sf, #fff)";
+          img.style.boxShadow = "0 1px 3px rgba(0, 0, 0, 0.3)";
+          return img;
+        }
+        const d = document.createElement("span");
+        d.className = "av-init";
+        d.title = nm;
+        d.textContent = (nm.trim()[0] || "?").toUpperCase();
+        d.width = 26;
+        d.height = 26;
+        d.style.borderRadius = "50%";
+        d.style.display = "inline-flex";
+        d.style.alignItems = "center";
+        d.style.justifyContent = "center";
+        d.style.background = "#fff";
+        d.style.color = "#2800C8";
+        d.style.fontWeight = "700";
+        d.style.fontSize = "12px";
+        d.style.border = "2px solid var(--sf, #fff)";
+        d.style.boxShadow = "0 1px 3px rgba(0, 0, 0, 0.3)";
+        return d;
+      };
+      // Barra "Neste caso agora" (estilo planilhas online) para um caso aberto.
+      // Mostra TODOS os monitores trabalhando neste caso, com avatares de agente.
+      function fillCrew(el, id) {
+        if (!el) return;
+        el.replaceChildren();
+        el.className = "crew";
+        const lista = peers.filter(
+          (p) => !p.sameTab && p.presence.id === id && p.presence.nome,
+        );
+        if (!lista.length) {
+          el.append(
+            h("small", {}, "Ninguém mais neste caso agora — ele é todo seu."),
+          );
+          return;
+        }
+        const stack = h("div", { className: "stack" });
+        // Mostra todos os monitores; se muitos, agrupa com indicador
+        const maxAvatars = 8;
+        lista.slice(0, maxAvatars).forEach((p) => stack.append(avatarNode(p.presence, true)));
+        if (lista.length > maxAvatars) {
+          const more = document.createElement("small");
+          more.style.color = var(--mu);
+          more.style.fontSize = "11px";
+          more.textContent = `+${lista.length - maxAvatars} mais`;
+          stack.append(more);
+        }
+        el.append(
+          h("span", { className: "dot", title: "online agora" }),
+          stack,
+          h(
+            "small",
+            {},
+            "Neste caso agora: " +
+              lista.map((p) => p.presence.nome).join(", "),
+          ),
+        );
+      }
+      // Pilha de avatares do cabeçalho: você + WHO IS ONLINE na página (todos).
+      // Mostra todos os monitores online com suas fotos de agente.
+      function crewHeader() {
+        const el = $("#crew");
+        if (!el) return;
+        // Todos os peers online (excluindo o próprio usuário)
+        const onlinePeers = peers.filter((p) => !p.sameTab && p.presence.id);
+        const lista = [
+          { nome: nome.value || "Você", avatar: avatarUrl, presence: { id: sel, nome: nome.value, avatar: avatarUrl } },
+          ...onlinePeers.map((p) => p.presence),
+        ];
+        // Mostra até 12 avatares no cabeçalho; resto é indicado por contagem
+        const maxVisible = 12;
+        const visible = lista.slice(0, maxVisible);
+        el.replaceChildren(...visible.map((p) => avatarNode(p, true)));
+        // Se há mais, mostrar pequeno indicador
+        if (lista.length > maxVisible) {
+          const indicator = document.createElement("small");
+          indicator.style.color = var(--mu);
+          indicator.textContent = `+${lista.length - maxVisible} mais`;
+          el.append(indicator);
+        }
+      }
       const repBadge = (r) => {
         const s = document.createElement("span");
         s.style.fontSize = "11px";
@@ -548,6 +703,13 @@
         );
         l.slice(0, 200).forEach((r) => {
           const w = who(r.id);
+          const peersNoCaso = peers.filter(
+            (p) => !p.sameTab && p.presence.id === r.id && p.presence.nome,
+          );
+          const avatarInfo = peersNoCaso.length
+            ? ` - ${peersNoCaso.length} monitor${peersNoCaso.length > 1 ? "es" : ""}`
+            : "";
+          
           const b = h(
             "button",
             { className: "item" + (r.id === sel ? " on" : "") },
@@ -565,6 +727,8 @@
               : done(r)
                 ? h("div", {}, h("small", {}, "Feito por " + val(r, cWho())))
                 : null,
+            // Mostrar quantos monitores estão neste caso
+            h("small", { style: { marginLeft: "8px", color: "--mu" } }, avatarInfo),
           );
           b.onclick = () => open(r.id);
           box.append(b);
@@ -575,6 +739,23 @@
         sel = id;
         reportMode = false;
         const r = rows.find((x) => x.id === id);
+        
+        // Verificar se outro agente já está trabalhando neste caso
+        const peersNoCaso = peers.filter(
+          (p) => !p.sameTab && p.presence.id === id && p.presence.nome,
+        );
+        
+        // Impedir realizar monitoria se outro agente já está trabalhando
+        if (peersNoCaso.length > 0) {
+          const alreadyWorking = peersNoCaso.map((p) => 
+            `${p.presence.nome}: ${val(r, cols[0] || "") || "(novo caso)"}`
+          ).join(", ");
+          say(`⚠️ Aviso: Já há agente(s) monitorando este caso: ${alreadyWorking}. Esta monitoria está bloqueada.`);
+          sel = null;
+          render();
+          return;
+        }
+        
         form = {};
         fill().forEach((c) => (form[c.k] = val(r, c)));
         base = snapFill(r);
@@ -627,6 +808,9 @@
               dt.append(h("dt", {}, c.n), h("dd", {}, val(r, c) || "-")),
             );
           info.append(dt);
+          const crew = h("div", { id: "an-crew" });
+          fillCrew(crew, sel);
+          an.append(crew);
           an.append(h("div", { id: "aviso", className: "warn" }, aviso(r)));
           fill()
             .filter((c) => c !== cWho() && c !== cWhen())
@@ -1444,6 +1628,8 @@
           const r = rows.find((x) => x.id === sel),
             w = $("#aviso");
           if (r && w) w.textContent = aviso(r);
+          const cw = $("#an-crew");
+          if (r && cw) fillCrew(cw, sel);
         } else render();
       }
       view.addEventListener("focusout", () =>
@@ -1636,6 +1822,7 @@
         room.onPeers((c) => {
           peers = c.peers;
           $("#on").textContent = c.peers.length + " online";
+          crewHeader();
           remote();
         });
         pres();
